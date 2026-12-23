@@ -1,5 +1,26 @@
-Control your WiFi Maytronics Dolphin pool robot from Homey, through the same cloud as the MyDolphin Plus app. Log in with your email address and the code you receive by email.
+Control your WiFi Maytronics Dolphin pool robot from Homey. The app uses the same cloud as the MyDolphin Plus app and stays connected live: what the robot does shows up in Homey within seconds. You log in just like in the MyDolphin Plus app, with your email address and a code sent by email. After that you stay logged in.
 
-See status, clean mode, time left, next cycle, filter, errors with explanations, power supply connection and WiFi signal. Start and stop cleaning, set the weekly schedule or a delayed start, change the cycle time, drive manually, and control the LED and water temperature on robots that have them. Each cleaning cycle can be logged on the Homey timeline and in Insights.
+ON THE DEVICE
+- Cleaning on/off: starts in your preferred mode with your own duration, or stops the robot.
+- Status: off, starting, cleaning, delayed start, weekly schedule or error.
+- Mode and time left of the current cycle.
+- Next cycle: when the robot will clean next, from the weekly schedule or the delayed start.
+- Filter: from empty to full, on robots with a filter indicator.
+- Errors with a clear description, such as "Robot stuck", and what you can do about it.
+- Power supply offline, WiFi signal and number of cycles.
+- LED and water temperature on robots that have them (for example the M700).
 
-This is an unofficial app. It is not made, supported or endorsed by Maytronics. Dolphin and Maytronics are trademarks of Maytronics Ltd.
+FLOWS
+When: cleaning started or finished (with minutes), error occurred or cleared, filter (almost) full, power supply offline or back online, water temperature reported, login expired.
+And: is cleaning, power supply online, has an error, schedule enabled for a day, mode supported.
+Then: start in a mode with a duration, stop, go to the pickup point, change the duration of the current cycle, set or disable the weekly schedule per day, delayed start, reset the filter indicator, LED on/off, mode and brightness, drive manually, measure water temperature, refresh status.
+
+For example, start an extra cycle after a storm, stop the robot when someone goes swimming, or get a message when the filter is full or the WiFi drops.
+
+LOG
+Each cleaning cycle can be put on the Homey timeline, with start and end time, duration, mode and any errors. Insights shows the minutes per cycle, the WiFi signal and when the power supply was offline.
+
+PER MODEL
+The app reads from the robot which modes and features it has. The lists only show the modes of your robot, and features your robot does not have are refused with a clear message. Tested with the Dolphin M5. Other WiFi Dolphins in MyDolphin Plus use the same protocol. Bluetooth-only robots are not supported.
+
+This is an unofficial app. It is not made, supported or endorsed by Maytronics. Dolphin and Maytronics are trademarks of Maytronics Ltd. Source code and full manual: github.com/martijndekoning/Dolphin-Zwembadrobot-Homey

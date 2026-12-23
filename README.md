@@ -9,7 +9,7 @@ Inloggen gaat net als in de MyDolphin Plus-app: met je e-mailadres en een code p
 > Maytronics kan dit op elk moment veranderen, en dan werkt de app niet meer.
 > Niet gemaakt, ondersteund of goedgekeurd door Maytronics. Dolphin en Maytronics zijn handelsmerken van Maytronics Ltd.
 
-Versie: **0.2.1**. Getest met een **Dolphin M5** op een Homey Pro (Early 2023), firmware 13.6.
+Versie: **0.2.2**. Getest met een **Dolphin M5** op een Homey Pro (Early 2023), firmware 13.6.
 
 ---
 
@@ -21,66 +21,156 @@ Versie: **0.2.1**. Getest met een **Dolphin M5** op een Homey Pro (Early 2023), 
 3. Vul de code uit de mail van Maytronics in (die is maar een paar minuten geldig) en tik **Inloggen**.
 4. Kies je robot en voeg hem toe.
 
+### Hoe de app werkt
+De app is via de Maytronics-cloud (AWS IoT) live verbonden met je robot, net als de MyDolphin Plus-app.
+Elke wijziging die de robot meldt, zie je binnen een paar seconden in Homey. Daarnaast vraagt de app elke minuut
+de volledige status op, en worden *resterende tijd* en *volgende ronde* elke minuut herberekend.
+Opdrachten (starten, schema, LED …) gaan via dezelfde cloud naar de robot. Hij voert ze uit zodra de voeding
+verbonden is, meestal binnen enkele seconden.
+
 ### Op de tegel
-| Waarde | Betekenis |
+
+**Schoonmaken (aan/uit)**
+Zet je de robot aan, dan start hij in de *modus bij aanzetten* uit de instellingen, met de *duur* die je
+voor die modus hebt ingesteld. Zet je hem uit, dan stopt de ronde en gaat de voeding uit. Staat de robot op een
+andere manier aan (eigen schema, MyDolphin Plus-app, knop op de voeding), dan springt de schakelaar vanzelf mee.
+
+**Status**
+| Status | Betekenis |
 |---|---|
-| Aan/uit | Aan = start in de *modus bij aanzetten* (instelling), uit = stop |
-| Status | Uit, Opstarten, Schoonmaken, Programmeren, Uitgestelde start, Weekschema, Fout |
-| Modus, Resterende tijd | Huidige schoonmaakmodus en minuten tot het einde van de ronde |
-| Volgende ronde | Volgende geplande start uit het weekschema of de uitgestelde start, bijv. `do 00:01 · Normaal` |
-| Filter | Leeg … Vol (alleen als de robot het meet) |
-| Fout + Foutmelding | Alarm plus omschrijving, bijv. `Robot zit vast (14)` |
-| Voeding offline | De voeding heeft geen verbinding met de Maytronics-cloud |
-| Wifi-signaal, Aantal rondes | In dBm en als teller (beide met Insights) |
-| LED, Temperatuur | Verschijnen alleen bij robots die dit hebben (LED, watertemperatuur bij de M700) |
+| Uit | Voeding staat uit of robot is klaar |
+| Opstarten | Voeding is net aangezet, robot maakt zich klaar |
+| Schoonmaken | Robot is bezig met een ronde |
+| Programmeren | Er wordt een instelling naar de robot gestuurd |
+| Uitgestelde start | Robot wacht op de ingestelde uitgestelde start |
+| Weekschema | Robot wacht op de volgende ronde uit het weekschema |
+| Fout | Robot of voeding meldt een fout (zie *Foutmelding*) |
+
+**Modus**: de modus van de huidige of laatste ronde, bijvoorbeeld *Normaal* (bodem, wanden en waterlijn),
+*Snel*, *Alleen vloer*, *Waterlijn*, *Ultra schoon* of *Volledige dekking*. Welke modi je robot heeft,
+staat in de instellingen onder *Ondersteunde modi*.
+
+**Resterende tijd**: minuten tot het einde van de ronde, berekend uit de starttijd en de cyclustijd.
+Buiten een ronde is dit 0.
+
+**Volgende ronde**: de eerstvolgende geplande start, bijvoorbeeld `do 00:01 · Normaal`. Een ingestelde
+uitgestelde start gaat voor op het weekschema (`uitgesteld wo 06:00 · Ultra schoon`). Tijden zijn in de
+tijdzone van de robot. Staat er niets gepland, dan is het veld leeg.
+
+**Filter**: hoe vol het filter is: *Leeg*, *Gedeeltelijk vol*, *Raakt vol*, *Bijna vol*, *Vol*,
+*Storing* of *Niet beschikbaar*. Dit werkt alleen bij robots met een filterindicator.
+
+**Fout en Foutmelding**: het alarm gaat aan bij een fout van de robot of van de voeding. *Foutmelding* geeft de
+omschrijving met de code, bijvoorbeeld `Robot zit vast (14)`. Alleen fouten van de huidige keer aanzetten tellen
+mee, zodat een oude, al opgeloste fout niet blijft hangen.
+
+**Voeding offline**: de voeding heeft geen verbinding met de Maytronics-cloud, bijvoorbeeld door wifiproblemen
+of omdat de stroom eraf is. De tegel krijgt dan ook een waarschuwing. Opdrachten komen pas aan als de voeding weer online is.
+
+**Wifi-signaal**: signaalsterkte van de voeding in dBm. Rond −50 is uitstekend, onder −75 kan de verbinding haperen.
+
+**Aantal rondes**: hoe vaak de robot is gestart volgens zijn eigen teller.
+
+**LED** (alleen robots met een bedienbare LED): schakelt de LED-verlichting aan of uit.
+
+**Temperatuur** (alleen robots met een watertemperatuursensor, zoals de M700): wordt elke 10 minuten opgevraagd.
+Het veld verschijnt vanzelf zodra de robot een temperatuur meldt.
 
 ### Flow-kaarten
-**Triggers (Als…)**
-- Schoonmaak is gestart (tag: modus) / is klaar (tag: minuten schoongemaakt)
-- Er is een fout opgetreden (tags: bron, foutcode, omschrijving, wat te doen) / de fout is opgelost
-- Filter is (bijna) vol
-- Voeding is offline gegaan / is weer online
-- Watertemperatuur gemeld (M700)
-- Inlog is verlopen
 
-**Condities (En…)**
-- Is (niet) aan het schoonmaken
-- Voeding is (niet) online
-- Heeft (geen) fout
-- Schema staat (niet) aan voor een dag
-- Modus wordt (niet) ondersteund
+#### Triggers (Als…)
+| Kaart | Wanneer | Tags |
+|---|---|---|
+| Schoonmaak is gestart | Een ronde begint, ook door het eigen schema of de MyDolphin Plus-app | *Modus* |
+| Schoonmaak is klaar | Een ronde stopt | *Minuten* schoongemaakt |
+| Er is een fout opgetreden | Robot of voeding meldt een nieuwe fout | *Bron* (robot/voeding), *Foutcode*, *Omschrijving*, *Wat te doen* |
+| De fout is opgelost | Er is geen fout meer | – |
+| Filter is (bijna) vol | Filterindicator springt naar *Bijna vol* of *Vol* | *Percentage* |
+| Voeding is offline gegaan | De voeding verliest de verbinding met de cloud | – |
+| Voeding is weer online | De verbinding is terug | – |
+| Watertemperatuur gemeld | De robot meldt een temperatuur (M700) | *Temperatuur* (°C) |
+| Inlog is verlopen | Maytronics accepteert de inlog niet meer (zie [Inlog en sessie](#2-inlog-en-sessie)) | – |
 
-**Acties (Dan…)**
-- Start schoonmaak in een modus, met eventueel een duur in minuten
-- Stop schoonmaak, robot naar het ophaalpunt sturen
-- Duur van de huidige ronde wijzigen
-- Een dag inplannen (of elke dag) en het schema uitzetten
-- Uitgestelde start instellen of annuleren
-- Filterindicator resetten
-- LED aan/uit, LED-modus, LED-helderheid
-- Handmatig rijden (vooruit, achteruit, links, rechts, stop) en handmatige besturing beëindigen
-- Watertemperatuur meten, status verversen
+#### Condities (En…)
+| Kaart | Waar als… |
+|---|---|
+| Is aan het schoonmaken | De robot nu een ronde draait |
+| Voeding is online | De voeding verbonden is met de cloud |
+| Heeft een fout | Robot of voeding een fout meldt |
+| Schema staat aan voor *dag* | Het eigen weekschema van de robot die dag een ronde heeft |
+| Modus *x* wordt ondersteund | Deze robot de gekozen modus heeft (handig in Flows voor meerdere robots) |
 
-In de keuzelijsten staan alleen de modi die jouw robot ondersteunt. Kies je een functie die je robot
-niet heeft (bijvoorbeeld de LED of het ophaalpunt bij een M5), dan geeft de Flow een duidelijke foutmelding.
+Alle condities kun je omdraaien ("is **niet** aan het schoonmaken").
+
+#### Acties (Dan…)
+| Kaart | Wat het doet |
+|---|---|
+| Start schoonmaak in *modus* (voor *minuten*) | Start direct een ronde. Laat je de minuten leeg of op 0, dan geldt de duur uit de instellingen, of anders de standaardduur van de robot. |
+| Stop schoonmaak | Stopt de ronde en zet de voeding uit |
+| Naar het ophaalpunt | Robot rijdt naar de waterlijn zodat je hem eruit kunt halen (alleen robots met *pickup*) |
+| Zet de duur van de huidige ronde op *minuten* | Verlengt of verkort de lopende ronde. Werkt alleen tijdens het schoonmaken. |
+| Plan *dag* om *tijd* in *modus* | Zet een ronde in het eigen weekschema van de robot. Met *elke dag* stel je alle dagen tegelijk in. |
+| Zet het schema uit voor *dag* | Haalt een dag (of *elke dag*) uit het weekschema |
+| Stel uitgestelde start in om *tijd* in *modus* | Robot start één keer op die tijd (alleen robots met *delay*) |
+| Annuleer de uitgestelde start | – |
+| Reset de filterindicator | Na het schoonmaken van het filter |
+| LED aan/uit, LED-modus, LED-helderheid | Modus 1–3 en helderheid 0–100 % (alleen robots met LED) |
+| Rijd *richting* | Handmatige besturing: vooruit, achteruit, links, rechts of stop. De robot rijdt tot je *stop* stuurt. |
+| Beëindig handmatige besturing | Geeft de besturing terug aan de robot |
+| Meet de watertemperatuur | Vraagt direct een meting op (M700) |
+| Ververs de status | Vraagt meteen de volledige status op |
+
+In de keuzelijsten staan alleen de modi die jouw robot ondersteunt. Kies je een functie die je robot niet heeft,
+bijvoorbeeld de LED of het ophaalpunt bij een M5, dan stopt de Flow met een duidelijke foutmelding in plaats van niets te doen.
+
+#### Voorbeeld-Flows
+- **Melding bij een fout:** *Als* er een fout is opgetreden → *Dan* stuur een pushbericht met
+  `[[Omschrijving]]: [[Wat te doen]]`.
+- **Filter schoonmaken:** *Als* het filter (bijna) vol is → *Dan* zet een herinnering of stuur een bericht.
+- **Extra ronde na een storm:** *Als* windsnelheid boven 50 km/u → *En* is niet aan het schoonmaken → *Dan* start
+  schoonmaak in *Ultra schoon* voor 180 minuten.
+- **Niet tijdens het zwemmen:** *Als* iemand thuiskomt of de zwembadlamp aangaat → *En* is aan het schoonmaken → *Dan* stop schoonmaak.
+- **Wifi bewaken:** *Als* de voeding offline is gegaan → *Dan* stuur een melding, zodat je weet dat de robot vannacht niet gaat schoonmaken.
+- **Zomer- en winterschema:** op 1 mei *Plan elke dag om 00:01 in Normaal*, op 1 oktober *Plan maandag en donderdag* en *Zet het schema uit* voor de andere dagen.
 
 ### Instellingen (apparaat → instellingen)
-- **Schoonmaken**
-  - Modus bij aanzetten
-  - Duur per modus: wordt gebruikt als je zonder duur start. 0 betekent dat de robot zijn eigen cyclustijd houdt.
-- **Meldingen**
-  - Meldingen op de tijdlijn: *uit*, *als een ronde klaar is* (standaard) of *bij start en einde*. Voorbeeld:
-    `Zwembad: schoonmaak klaar (00:01–02:31, 150 min, Normaal)`. Fouten tijdens de ronde komen in de melding mee.
-  - Fouten direct melden: zet elke fout meteen op de tijdlijn.
-- **Robot** (alleen lezen): model, robottype, firmware, wifinetwerk, ondersteunde modi, weekschema, account.
-- **Geavanceerd**: uitgebreide logging, die elk bericht van de robot logt. Handig om andere modellen te ondersteunen.
 
-**Insights:** *Minuten schoongemaakt* per ronde, plus resterende tijd, wifi-signaal, aantal rondes en voeding offline.
+**Schoonmaken**
+- *Modus bij aanzetten*: welke modus de aan/uit-knop op de tegel gebruikt.
+- *Duur per modus* (Normaal, Snel, Alleen vloer, Waterlijn, Ultra schoon, Volledige dekking): standaardduur in
+  minuten voor de aan/uit-knop en voor *Start schoonmaak* zonder minuten. 0 betekent dat de robot zijn eigen cyclustijd houdt.
+
+**Meldingen**
+- *Meldingen op de tijdlijn*:
+  - *Uit*
+  - *Als een ronde klaar is* (standaard): `Zwembad: schoonmaak klaar (00:01–02:31, 150 min, Normaal)`
+  - *Bij start en einde van een ronde*: ook `Zwembad: schoonmaak gestart om 00:01 tot ongeveer 02:31, modus Normaal`
+
+  Fouten die tijdens de ronde optraden, staan in de eindmelding: `… Fouten: Robot zit vast (14)`.
+- *Fouten direct melden* (standaard aan): elke fout komt meteen op de tijdlijn, met omschrijving en code.
+
+**Robot** (alleen lezen, wordt automatisch bijgewerkt)
+- Model en robottype, firmware van robot en voeding, wifinetwerk, ondersteunde modi, het weekschema zoals het
+  nu in de robot staat, en het account waarmee je bent ingelogd.
+
+**Geavanceerd**
+- *Uitgebreide logging*: logt elk bericht van de robot. Zet dit alleen aan om een probleem te onderzoeken
+  of een ander model te ondersteunen.
+
+### Insights
+| Grafiek | Inhoud |
+|---|---|
+| Minuten schoongemaakt | Eén meting per afgeronde ronde |
+| Resterende tijd | Verloop tijdens een ronde |
+| Wifi-signaal | Signaalsterkte van de voeding door de tijd |
+| Aantal rondes | Teller van de robot |
+| Voeding offline, Fout, Schoonmaken | Wanneer dit aan of uit was |
 
 ### Robot alleen vanuit Homey aansturen
 De robot heeft ook een **eigen weekschema** (in de MyDolphin Plus-app). Dat blijft gewoon werken naast je Flows.
 Wil je dat alleen Homey bepaalt wanneer er wordt schoongemaakt, zet dan dat schema uit met de actie
 **"Zet het schema uit voor elke dag"**, en start de robot daarna met je eigen Flows.
+Het eigen schema is wel betrouwbaarder: dat draait ook als je Homey of internet even weg is.
 
 ---
 
