@@ -11,7 +11,7 @@ OP DE TEGEL
 - LED en watertemperatuur bij robots die dat hebben (bijvoorbeeld de M700).
 
 HOMEY-SCHEMA
-Laat Homey de robot op vaste tijden starten, met per dag een eigen modus en duur (bijvoorbeeld ma–vr Normaal, za Ultra schoon 180 minuten). Volgende ronde toont wanneer. Vanuit een Flow kun je het schema pauzeren, de volgende ronde overslaan of eenmalig in een andere modus laten draaien, en je krijgt een trigger als een geplande ronde niet is gestart.
+Laat Homey de robot op vaste tijden starten. In de apparaatinstellingen kies je de dagen (elke dag, ma–za, ma–vr of weekend), de tijd, de modus en de duur, plus maximaal twee uitzonderingen, bijvoorbeeld elke nacht Normaal en zondag Ultra schoon. Wil je per dag een andere tijd, dan gebruik je het weekoverzicht bij App configureren. Volgende ronde toont wanneer de robot weer start. Vanuit een Flow kun je het schema pauzeren, de volgende ronde overslaan of eenmalig in een andere modus laten draaien, en je krijgt een trigger als een geplande ronde niet is gestart.
 
 FLOWS
 Als: schoonmaak gestart of klaar (met minuten), fout opgetreden of opgelost, filter (bijna) vol, voeding offline of weer online, watertemperatuur gemeld, geplande ronde niet gestart, inlog verlopen.

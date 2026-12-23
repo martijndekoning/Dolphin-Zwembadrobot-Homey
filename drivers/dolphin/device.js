@@ -76,6 +76,7 @@ class DolphinDevice extends Homey.Device {
     await this.setUnavailable(this.homey.__('errors.connecting')).catch(this.error);
     this._connect();
 
+    await this._migrateSchedule().catch(this.error);
     this._onHomeyScheduleChanged().catch(this.error);
 
     this._timers.poll = this.homey.setInterval(() => {
@@ -113,7 +114,7 @@ class DolphinDevice extends Homey.Device {
 
   async onSettings({ newSettings, changedKeys }) {
     for (const key of changedKeys) {
-      if (/^hs_\w+_time$/.test(key) && !HS.parseTime(newSettings[key])) {
+      if (key === 'hs_time' && !HS.parseTime(newSettings[key])) {
         throw new Error(this.homey.__('errors.invalid_time', { time: newSettings[key] }));
       }
     }
@@ -361,11 +362,11 @@ class DolphinDevice extends Homey.Device {
   }
 
   _homeyNext() {
-    return HS.nextOccurrence(this.getSettings(), this._hsState(), Date.now(), this._timeZone());
+    return HS.nextOccurrence(this._sched(), this._hsState(), Date.now(), this._timeZone());
   }
 
   async _onHomeyScheduleChanged() {
-    await this._setSettingIfChanged('hs_summary', HS.summary(this.getSettings(), this._lang) || (this._lang === 'nl' ? 'Niets' : 'Nothing'));
+    await this._setSettingIfChanged('hs_summary', HS.summary(this._sched(), this._lang) || (this._lang === 'nl' ? 'Niets' : 'Nothing'));
     this._scheduleHomeyTimer();
     await this._updateClock();
   }
@@ -386,7 +387,7 @@ class DolphinDevice extends Homey.Device {
     if (this._hsRunning) return;
     this._hsRunning = true;
     try {
-      const settings = this.getSettings();
+      const settings = this._sched();
       const now = Date.now();
       const tz = this._timeZone();
       const due = HS.dueOccurrence(settings, this._hsState(), now, tz);
@@ -428,21 +429,80 @@ class DolphinDevice extends Homey.Device {
   }
 
   isHomeyCyclePlannedToday() {
-    return HS.plannedToday(this.getSettings(), Date.now(), this._timeZone());
+    return HS.plannedToday(this._sched(), Date.now(), this._timeZone());
   }
 
   async setHomeyScheduleDay(day, time, mode, duration) {
     if (!HS.parseTime(time)) throw new Error(this.homey.__('errors.invalid_time', { time }));
     this._requireMode(mode);
-    await this.setSettings(HS.daySettings(day, {
-      on: true, time, mode, duration: Math.max(0, Math.round(Number(duration) || 0)),
-    }));
-    await this._onHomeyScheduleChanged();
+    await this._applySchedule(HS.withDay(this._sched(), day, { on: true, time, mode, duration }));
   }
 
   async disableHomeyScheduleDay(day) {
-    await this.setSettings(HS.daySettings(day, { on: false }));
+    await this._applySchedule(HS.withDay(this._sched(), day, { on: false }));
+  }
+
+  /** Compact schedule from a Flow: days, time, mode and duration; exceptions stay as they are. */
+  async setHomeySchedule(pattern, time, mode, duration) {
+    if (!HS.parseTime(time)) throw new Error(this.homey.__('errors.invalid_time', { time }));
+    this._requireMode(mode);
+    await this._applySchedule({
+      hs_pattern: pattern, hs_time: time, hs_mode: mode, hs_duration: Math.max(0, Math.round(Number(duration) || 0)),
+    });
+  }
+
+  /** Per-day schedule for the week overview. */
+  getHomeyWeek() {
+    const sched = this._sched();
+    return {
+      pattern: sched.hs_pattern || 'off',
+      paused: Boolean(sched.hs_paused),
+      week: HS.weekFromEntries(HS.entries(sched), sched.hs_time || '00:01'),
+      summary: HS.summary(sched, this._lang),
+      next: (() => { const n = this._homeyNext(); return n ? HS.occurrenceText(n, this._lang) : null; })(),
+      modes: this.supportedModes().map((id) => ({ id, name: modeName(id, this._lang) })),
+    };
+  }
+
+  /** Save the week overview; stored compactly when it fits a pattern. */
+  async saveHomeyWeek(week) {
+    const list = {};
+    for (const day of HS.WEEK) {
+      const d = (week || {})[day] || {};
+      if (!d.on) continue;
+      const time = HS.parseTime(d.time);
+      if (!time) throw new Error(this.homey.__('errors.invalid_time', { time: d.time }));
+      this._requireMode(d.mode);
+      list[day] = { time, mode: d.mode, duration: Math.max(0, Math.round(Number(d.duration) || 0)) };
+    }
+    await this._applySchedule(HS.compactSettings(list));
+    return this.getHomeyWeek();
+  }
+
+  _sched() {
+    return { ...this.getSettings(), hs_week: this.getStoreValue('hs_week') || null };
+  }
+
+  /** Store a schedule: hs_week in the device store, the rest in the settings. */
+  async _applySchedule(changes) {
+    const { hs_week: week, ...settings } = changes;
+    if (week !== undefined) await this.setStoreValue('hs_week', week);
+    if (Object.keys(settings).length) await this.setSettings(settings);
     await this._onHomeyScheduleChanged();
+  }
+
+  /** Version 0.3.0 kept a group per day; convert that once to the compact form. */
+  async _migrateSchedule() {
+    if (this.getStoreValue('hs_migrated')) return;
+    const legacy = HS.legacyEntries(this.getSettings());
+    if (legacy && Object.keys(legacy).length) {
+      const compact = HS.compactSettings(legacy);
+      this.log('Homey schedule converted:', compact.hs_pattern);
+      const { hs_week: week, ...settings } = compact;
+      if (week) await this.setStoreValue('hs_week', week);
+      await this.setSettings(settings).catch(this.error);
+    }
+    await this.setStoreValue('hs_migrated', true);
   }
 
   async setHomeySchedulePaused(paused) {

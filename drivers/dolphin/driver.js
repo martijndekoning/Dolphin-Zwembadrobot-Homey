@@ -146,6 +146,8 @@ class DolphinDriver extends Homey.Driver {
     action('cancel_delay', ({ device }) => device.cancelDelay());
     action('homey_schedule_set_day', ({ device, day, time, mode, duration }) => device.setHomeyScheduleDay(day, time, modeId(mode), duration))
       .registerArgumentAutocompleteListener('mode', modeAutocomplete);
+    action('homey_schedule_set', ({ device, pattern, time, mode, duration }) => device.setHomeySchedule(pattern, time, modeId(mode), duration))
+      .registerArgumentAutocompleteListener('mode', modeAutocomplete);
     action('homey_schedule_disable_day', ({ device, day }) => device.disableHomeyScheduleDay(day));
     action('homey_schedule_pause', ({ device }) => device.setHomeySchedulePaused(true));
     action('homey_schedule_resume', ({ device }) => device.setHomeySchedulePaused(false));

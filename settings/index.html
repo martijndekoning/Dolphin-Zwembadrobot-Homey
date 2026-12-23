@@ -1,0 +1,146 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
+  <style>
+    .robot { margin: 0 0 28px; }
+    .robot h2 { margin: 0 0 4px; font-size: 18px; }
+    .meta { color: #666; font-size: 13px; margin: 2px 0; }
+    table.week { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    table.week th { text-align: left; font-size: 12px; font-weight: 600; color: #666; padding: 4px 4px; }
+    table.week td { padding: 4px 4px; border-top: 1px solid #eee; vertical-align: middle; }
+    table.week td.day { white-space: nowrap; font-weight: 500; }
+    table.week tr.off td:not(.day):not(.on) { opacity: 0.35; }
+    table.week input[type=time], table.week select { width: 100%; }
+    table.week input[type=number] { width: 70px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+    .status { font-size: 13px; }
+    .status.ok { color: #1a7f37; }
+    .status.err { color: #c62828; }
+    button.link { background: none; border: none; color: #0A6FB5; padding: 0; cursor: pointer; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1 class="homey-title" data-i18n="settings.title"></h1>
+  <p class="homey-subtitle" data-i18n="settings.intro"></p>
+  <div id="robots"></div>
+
+  <script type="text/javascript">
+    const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+    let H;
+
+    function el(tag, attrs, children) {
+      const node = document.createElement(tag);
+      Object.entries(attrs || {}).forEach(([k, v]) => {
+        if (k === 'text') node.textContent = v;
+        else if (k === 'checked' || k === 'value') node[k] = v;
+        else node.setAttribute(k, v);
+      });
+      (children || []).forEach((c) => node.appendChild(c));
+      return node;
+    }
+
+    function meta(robot) {
+      return `${H.__('settings.planned')}: ${robot.summary || H.__('settings.nothing')} · `
+        + `${H.__('settings.next')}: ${robot.next || H.__('settings.nothing')}`;
+    }
+
+    function renderRobot(robot) {
+      const box = el('div', { class: 'robot' });
+      box.appendChild(el('h2', { text: robot.name }));
+      const info = el('p', { class: 'meta', text: meta(robot) });
+      box.appendChild(info);
+
+      const modes = robot.modes.slice();
+      DAYS.forEach((d) => {
+        const m = robot.week[d].mode;
+        if (!modes.some((x) => x.id === m)) modes.push({ id: m, name: m });
+      });
+
+      const table = el('table', { class: 'week' });
+      table.appendChild(el('tr', {}, ['day', 'clean', 'time', 'mode', 'minutes'].map((k) => el('th', { text: H.__(`settings.${k}`) }))));
+      const rows = {};
+      DAYS.forEach((day) => {
+        const d = robot.week[day];
+        const on = el('input', { type: 'checkbox', class: 'homey-form-checkbox-input', checked: d.on });
+        const time = el('input', { type: 'time', class: 'homey-form-input', value: d.time });
+        const mode = el('select', { class: 'homey-form-select' }, modes.map((m) => el('option', { value: m.id, text: m.name })));
+        mode.value = d.mode;
+        const minutes = el('input', {
+          type: 'number', class: 'homey-form-input', min: '0', max: '600', step: '5', value: String(d.duration || 0), placeholder: H.__('settings.minutesHint'),
+        });
+        const tr = el('tr', { class: d.on ? '' : 'off' }, [
+          el('td', { class: 'day', text: H.__(`settings.days.${day}`) }),
+          el('td', { class: 'on' }, [on]),
+          el('td', {}, [time]),
+          el('td', {}, [mode]),
+          el('td', {}, [minutes]),
+        ]);
+        on.addEventListener('change', () => { tr.className = on.checked ? '' : 'off'; });
+        rows[day] = { on, time, mode, minutes, tr };
+        table.appendChild(tr);
+      });
+      box.appendChild(table);
+
+      const paused = el('input', { type: 'checkbox', checked: robot.paused, id: `paused-${robot.id}` });
+      const status = el('span', { class: 'status' });
+      const copy = el('button', { class: 'link', type: 'button', text: H.__('settings.copy') });
+      copy.addEventListener('click', () => {
+        const src = rows.monday;
+        DAYS.forEach((day) => {
+          const r = rows[day];
+          r.on.checked = src.on.checked;
+          r.time.value = src.time.value;
+          r.mode.value = src.mode.value;
+          r.minutes.value = src.minutes.value;
+          r.tr.className = r.on.checked ? '' : 'off';
+        });
+      });
+      const save = el('button', { class: 'homey-button-primary-shadow', type: 'button', text: H.__('settings.save') });
+      save.addEventListener('click', () => {
+        const week = {};
+        DAYS.forEach((day) => {
+          const r = rows[day];
+          week[day] = {
+            on: r.on.checked, time: r.time.value, mode: r.mode.value, duration: Number(r.minutes.value) || 0,
+          };
+        });
+        status.className = 'status';
+        status.textContent = '…';
+        H.api('PUT', `/robots/${encodeURIComponent(robot.id)}/week`, { week, paused: paused.checked }, (err, result) => {
+          if (err) {
+            status.className = 'status err';
+            status.textContent = `${H.__('settings.error')}: ${err.message || err}`;
+            return;
+          }
+          status.className = 'status ok';
+          status.textContent = H.__('settings.saved');
+          info.textContent = meta(result);
+        });
+      });
+      box.appendChild(el('div', { class: 'row' }, [
+        el('label', {}, [paused, document.createTextNode(` ${H.__('settings.paused')}`)]),
+        copy,
+      ]));
+      box.appendChild(el('div', { class: 'row' }, [save, status]));
+      return box;
+    }
+
+    function onHomeyReady(Homey) {
+      H = Homey;
+      const root = document.getElementById('robots');
+      Homey.api('GET', '/robots', null, (err, robots) => {
+        if (err) {
+          root.appendChild(el('p', { class: 'status err', text: err.message || String(err) }));
+        } else if (!robots.length) {
+          root.appendChild(el('p', { text: Homey.__('settings.none') }));
+        } else {
+          robots.forEach((r) => root.appendChild(renderRobot(r)));
+        }
+        Homey.ready();
+      });
+    }
+  </script>
+</body>
+</html>

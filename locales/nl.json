@@ -19,5 +19,33 @@
   },
   "notifications": {
     "login_expired": "**__name__**: de inlog bij MyDolphin Plus is verlopen. Open het apparaat, kies Herstellen en log opnieuw in met een nieuwe code per mail."
+  },
+  "settings": {
+    "title": "Homey-schema – weekoverzicht",
+    "intro": "Homey start de robot op deze tijden, los van het eigen schema van de robot. Wat je hier opslaat vervangt het schema in de apparaatinstellingen; past de week in een eenvoudig patroon, dan tonen de apparaatinstellingen het compact.",
+    "clean": "Aan",
+    "day": "Dag",
+    "time": "Tijd",
+    "mode": "Modus",
+    "minutes": "Minuten",
+    "minutesHint": "0 = standaard",
+    "paused": "Gepauzeerd",
+    "save": "Opslaan",
+    "saved": "Opgeslagen",
+    "copy": "Maandag naar alle dagen kopiëren",
+    "planned": "Gepland",
+    "next": "Volgende ronde",
+    "nothing": "Niets gepland",
+    "none": "Nog geen robots toegevoegd.",
+    "error": "Opslaan mislukt",
+    "days": {
+      "monday": "maandag",
+      "tuesday": "dinsdag",
+      "wednesday": "woensdag",
+      "thursday": "donderdag",
+      "friday": "vrijdag",
+      "saturday": "zaterdag",
+      "sunday": "zondag"
+    }
   }
 }
