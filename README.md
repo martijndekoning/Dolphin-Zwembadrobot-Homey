@@ -9,7 +9,7 @@ Inloggen gaat net als in de MyDolphin Plus-app: met je e-mailadres en een code p
 > Maytronics kan dit op elk moment veranderen, en dan werkt de app niet meer.
 > Niet gemaakt, ondersteund of goedgekeurd door Maytronics. Dolphin en Maytronics zijn handelsmerken van Maytronics Ltd.
 
-Versie: **0.5.2**. Getest met een **Dolphin M5** op een Homey Pro (Early 2023), firmware 13.6.
+Versie: **0.5.3**. Getest met een **Dolphin M5** op een Homey Pro (Early 2023), firmware 13.6.
 
 ---
 
@@ -157,7 +157,7 @@ Ga naar **Apps → Dolphin Zwembadrobot → Configureren**. Daar staat per robot
 
 - **Homey-schema aan**: zet je dit uit, dan verdwijnt de rest en start Homey de robot niet. Je ingevulde week blijft bewaard.
 - **Snel invullen**: kies de dagen (*Elke dag*, *Maandag – zaterdag*, *Maandag – vrijdag* of *Weekend*), de tijd,
-  de modus en de duur, en tik **Invullen**. De tabel wordt voor die dagen ingevuld.
+  de modus en de duur, en tik **Invullen**. Die dagen gaan aan met deze instellingen, de andere dagen gaan uit.
 - **De weektabel**: per dag aan/uit, tijd, modus en duur (0 = de duur van de modus bij *Schoonmaken* in de
   apparaatinstellingen). Hier pas je de dagen aan die afwijken, bijvoorbeeld zondag *Ultra schoon*.
   *Maandag naar alle dagen kopiëren* zet maandag op elke dag.

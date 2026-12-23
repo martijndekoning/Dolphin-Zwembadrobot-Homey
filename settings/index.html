@@ -173,9 +173,18 @@
       body.appendChild(copySlot);
 
       qApply.addEventListener('click', () => {
-        PATTERNS[qDays.value].forEach((day) => setRow(rows[day], {
-          on: true, time: qTime.value, mode: qMode.value, duration: Number(qMin.value) || 0,
-        }));
+        // The chosen days get these settings; the other days are turned off
+        const chosen = PATTERNS[qDays.value];
+        DAYS.forEach((day) => {
+          if (chosen.includes(day)) {
+            setRow(rows[day], {
+              on: true, time: qTime.value, mode: qMode.value, duration: Number(qMin.value) || 0,
+            });
+          } else {
+            rows[day].on.checked = false;
+            rows[day].tr.className = 'off';
+          }
+        });
       });
 
       const copy = el('button', { class: 'link', type: 'button', text: t('copy') });

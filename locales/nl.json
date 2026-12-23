@@ -49,7 +49,7 @@
     },
     "enabled": "Homey-schema aan",
     "quick": "Snel invullen",
-    "quickHint": "Vult deze dagen in de tabel in; pas daarna de dagen aan die afwijken.",
+    "quickHint": "Zet deze dagen aan met deze instellingen en de andere dagen uit; pas daarna de dagen aan die afwijken.",
     "apply": "Invullen",
     "at": "om",
     "alert": "Melding als niet gestart na (min)",

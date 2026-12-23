@@ -49,7 +49,7 @@
     },
     "enabled": "Homey schedule on",
     "quick": "Quick fill",
-    "quickHint": "Fills these days in the table; then change the days that differ.",
+    "quickHint": "Turns these days on with these settings and the other days off; then change the days that differ.",
     "apply": "Fill in",
     "at": "at",
     "alert": "Alert when not started after (min)",

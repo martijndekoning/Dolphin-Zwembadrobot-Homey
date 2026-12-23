@@ -38,5 +38,9 @@
   "0.5.2": {
     "en": "Week overview: column headings no longer overlap.",
     "nl": "Weekoverzicht: kolomkoppen staan niet meer over elkaar."
+  },
+  "0.5.3": {
+    "en": "Week overview: quick fill now turns the other days off.",
+    "nl": "Weekoverzicht: snel invullen zet de andere dagen nu uit."
   }
 }
