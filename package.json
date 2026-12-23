@@ -1,6 +1,6 @@
 {
   "name": "dolphin-zwembadrobot-homey",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Unofficial Homey app for Maytronics Dolphin pool robots (MyDolphin Plus, email code login)",
   "main": "app.js",
   "private": true,
