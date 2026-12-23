@@ -22,5 +22,9 @@
   "0.4.0": {
     "en": "Simpler Homey schedule: choose the days, time, mode and duration plus up to two exceptions in one group. New week overview under Configure app for a different time per day. Your schedule is converted automatically.",
     "nl": "Eenvoudiger Homey-schema: kies dagen, tijd, modus en duur plus maximaal twee uitzonderingen in één groep. Nieuw weekoverzicht bij App configureren voor een andere tijd per dag. Je schema wordt automatisch omgezet."
+  },
+  "0.4.1": {
+    "en": "Shorter app description.",
+    "nl": "Kortere app-omschrijving."
   }
 }

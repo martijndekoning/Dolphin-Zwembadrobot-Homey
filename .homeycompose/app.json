@@ -1,6 +1,6 @@
 {
   "id": "com.github.martijndekoning.dolphin",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "compatibility": ">=12.0.0",
   "sdk": 3,
   "platforms": [
@@ -11,8 +11,8 @@
     "nl": "Dolphin Zwembadrobot"
   },
   "description": {
-    "en": "Control your WiFi Dolphin pool robot (unofficial)",
-    "nl": "Bedien je wifi Dolphin zwembadrobot (onofficieel)"
+    "en": "Control your WiFi Dolphin pool robot",
+    "nl": "Bedien je wifi Dolphin zwembadrobot"
   },
   "category": [
     "appliances"
