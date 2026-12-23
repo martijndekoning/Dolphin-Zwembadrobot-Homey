@@ -21,8 +21,8 @@
     "login_expired": "**__name__**: the MyDolphin Plus login has expired. Open the device, choose Repair and log in with a new email code."
   },
   "settings": {
-    "title": "Homey schedule – week overview",
-    "intro": "Homey starts the robot at these times, separate from the robot's own schedule. Changes here replace the schedule in the device settings; when the week fits a simple pattern, the device settings show it compactly.",
+    "title": "Homey schedule",
+    "intro": "Homey starts the robot at these times, separate from the robot's own schedule in the MyDolphin Plus app. Do not use both for the same time.",
     "clean": "Clean",
     "day": "Day",
     "time": "Time",
@@ -46,6 +46,20 @@
       "friday": "Friday",
       "saturday": "Saturday",
       "sunday": "Sunday"
-    }
+    },
+    "enabled": "Homey schedule on",
+    "quick": "Quick fill",
+    "quickHint": "Fills these days in the table; then change the days that differ.",
+    "apply": "Fill in",
+    "at": "at",
+    "alert": "Alert when not started after (min)",
+    "alertHint": "For the Flow trigger “Scheduled cycle did not start”. 0 = off.",
+    "patterns": {
+      "daily": "Every day",
+      "mon_sat": "Monday – Saturday",
+      "mon_fri": "Monday – Friday",
+      "weekend": "Weekend"
+    },
+    "off": "Off"
   }
 }

@@ -126,7 +126,7 @@ class DolphinDriver extends Homey.Driver {
     condition('has_error', ({ device }) => device.hasError());
     condition('schedule_enabled', ({ device, day }) => device.isScheduleEnabled(day));
     condition('homey_schedule_today', ({ device }) => device.isHomeyCyclePlannedToday());
-    condition('homey_schedule_paused', ({ device }) => Boolean(device.getSetting('hs_paused')));
+    condition('homey_schedule_paused', ({ device }) => device.isHomeySchedulePaused());
     condition('mode_supported', ({ device, mode }) => device.supportedModes().includes(modeId(mode)))
       .registerArgumentAutocompleteListener('mode', async (query) => Object.keys(MODES)
         .filter((id) => id !== 'pickup')

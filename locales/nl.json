@@ -21,8 +21,8 @@
     "login_expired": "**__name__**: de inlog bij MyDolphin Plus is verlopen. Open het apparaat, kies Herstellen en log opnieuw in met een nieuwe code per mail."
   },
   "settings": {
-    "title": "Homey-schema – weekoverzicht",
-    "intro": "Homey start de robot op deze tijden, los van het eigen schema van de robot. Wat je hier opslaat vervangt het schema in de apparaatinstellingen; past de week in een eenvoudig patroon, dan tonen de apparaatinstellingen het compact.",
+    "title": "Homey-schema",
+    "intro": "Homey start de robot op deze tijden, los van het eigen schema van de robot in de MyDolphin Plus-app. Gebruik niet allebei voor dezelfde tijd.",
     "clean": "Aan",
     "day": "Dag",
     "time": "Tijd",
@@ -39,13 +39,27 @@
     "none": "Nog geen robots toegevoegd.",
     "error": "Opslaan mislukt",
     "days": {
-      "monday": "maandag",
-      "tuesday": "dinsdag",
-      "wednesday": "woensdag",
-      "thursday": "donderdag",
-      "friday": "vrijdag",
-      "saturday": "zaterdag",
-      "sunday": "zondag"
-    }
+      "monday": "Maandag",
+      "tuesday": "Dinsdag",
+      "wednesday": "Woensdag",
+      "thursday": "Donderdag",
+      "friday": "Vrijdag",
+      "saturday": "Zaterdag",
+      "sunday": "Zondag"
+    },
+    "enabled": "Homey-schema aan",
+    "quick": "Snel invullen",
+    "quickHint": "Vult deze dagen in de tabel in; pas daarna de dagen aan die afwijken.",
+    "apply": "Invullen",
+    "at": "om",
+    "alert": "Melding als niet gestart na (min)",
+    "alertHint": "Voor de Flow-trigger “Geplande ronde is niet gestart”. 0 = uit.",
+    "patterns": {
+      "daily": "Elke dag",
+      "mon_sat": "Maandag – zaterdag",
+      "mon_fri": "Maandag – vrijdag",
+      "weekend": "Weekend"
+    },
+    "off": "Uit"
   }
 }

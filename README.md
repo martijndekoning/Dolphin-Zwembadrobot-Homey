@@ -9,7 +9,7 @@ Inloggen gaat net als in de MyDolphin Plus-app: met je e-mailadres en een code p
 > Maytronics kan dit op elk moment veranderen, en dan werkt de app niet meer.
 > Niet gemaakt, ondersteund of goedgekeurd door Maytronics. Dolphin en Maytronics zijn handelsmerken van Maytronics Ltd.
 
-Versie: **0.4.1**. Getest met een **Dolphin M5** op een Homey Pro (Early 2023), firmware 13.6.
+Versie: **0.5.0**. Getest met een **Dolphin M5** op een Homey Pro (Early 2023), firmware 13.6.
 
 ---
 
@@ -116,9 +116,9 @@ Alle condities kun je omdraaien ("is **niet** aan het schoonmaken").
 | Zet de duur van de huidige ronde op *minuten* | Verlengt of verkort de lopende ronde. Werkt alleen tijdens het schoonmaken. |
 | Plan *dag* om *tijd* in *modus* | Zet een ronde in het eigen weekschema van de robot. Met *elke dag* stel je alle dagen tegelijk in. |
 | Zet het schema uit voor *dag* | Haalt een dag (of *elke dag*) uit het weekschema |
-| Homey-schema: *dagen* om *tijd* in *modus* voor *minuten* | Zet het hele schema in één keer, bijvoorbeeld *elke dag om 00:01 in Normaal*. Uitzonderingen blijven staan. |
-| Homey-schema: *dag* om *tijd* in *modus* voor *minuten* | Wijzigt één dag (of *elke dag*). Past het daarna niet meer in de compacte vorm, dan wordt het een schema per dag. |
-| Homey-schema: zet *dag* uit | Haalt een dag (of *elke dag*) uit het Homey-schema |
+| Homey-schema: *dagen* om *tijd* in *modus* voor *minuten* | Vult meerdere dagen in één keer, bijvoorbeeld *elke dag om 00:01 in Normaal*, en zet het schema aan. Andere dagen blijven zoals ze zijn. |
+| Homey-schema: *dag* om *tijd* in *modus* voor *minuten* | Wijzigt één dag (of *elke dag*) en zet het schema aan |
+| Homey-schema: zet *dag* uit | Haalt een dag (of *elke dag*) uit het Homey-schema. Staat er daarna niets meer aan, dan gaat het schema uit. |
 | Homey-schema pauzeren / hervatten | Bijvoorbeeld voor vakantie, de winter of als het zwembad is afgedekt |
 | Volgende geplande ronde overslaan | Alleen de eerstvolgende start van het Homey-schema, daarna gaat het schema door |
 | Volgende geplande ronde in *modus* voor *minuten* | Eenmalig een andere modus of duur, bijvoorbeeld *Ultra schoon* na een storm. Het schema zelf verandert niet. |
@@ -152,39 +152,29 @@ Naast het eigen weekschema van de robot heeft de app een **Homey-schema**: Homey
 tijden. Het voordeel: je ziet het bij *Volgende ronde*, je kunt per dag een andere modus en duur kiezen, en je
 kunt het vanuit Flows pauzeren, overslaan of eenmalig aanpassen.
 
-Je stelt het op twee manieren in. Beide wijzigen hetzelfde schema.
+**Instellen: in het weekoverzicht van de app**
+Ga naar **Apps → Dolphin Zwembadrobot → Configureren**. Daar staat per robot:
 
-**1. Compact, in de apparaatinstellingen (voor de meeste situaties)**
-Je kiest wat voor de meeste dagen geldt en zet daarna alleen de afwijkende dagen als uitzondering.
-Open het apparaat → **Instellingen** → groep *Homey-schema*:
+- **Homey-schema aan**: zet je dit uit, dan verdwijnt de rest en start Homey de robot niet. Je ingevulde week blijft bewaard.
+- **Snel invullen**: kies de dagen (*Elke dag*, *Maandag – zaterdag*, *Maandag – vrijdag* of *Weekend*), de tijd,
+  de modus en de duur, en tik **Invullen**. De tabel wordt voor die dagen ingevuld.
+- **De weektabel**: per dag aan/uit, tijd, modus en duur (0 = de duur van de modus bij *Schoonmaken* in de
+  apparaatinstellingen). Hier pas je de dagen aan die afwijken, bijvoorbeeld zondag *Ultra schoon*.
+  *Maandag naar alle dagen kopiëren* zet maandag op elke dag.
+- **Gepauzeerd**: zet alle geplande starts tijdelijk stil, bijvoorbeeld tijdens vakantie of in de winter.
+- **Melding als niet gestart na (min)**: wanneer de trigger *Geplande ronde is niet gestart* afgaat. 0 = uit.
+- **Opslaan**: bovenaan zie je daarna wat er gepland staat en wanneer de volgende ronde is.
 
-| Instelling | Voorbeeld | Uitleg |
+Voorbeelden:
+
+| Wat je wilt | Snel invullen | Daarna in de tabel |
 |---|---|---|
-| Schoonmaken op | Elke dag | *Uit*, *Elke dag*, *Maandag – zaterdag*, *Maandag – vrijdag*, *Weekend* of *Per dag (weekoverzicht)* |
-| Tijd | 00:01 | Starttijd voor alle dagen, in de tijdzone van je Homey |
-| Modus | Normaal | Modus voor alle dagen |
-| Duur | 0 | Minuten; 0 = de duur van de modus bij *Schoonmaken* |
-| Uitzondering 1 | zondag → Ultra schoon | Een dag met een andere modus of duur, of *Niet schoonmaken*. Een dag buiten de gekozen dagen wordt toegevoegd. |
-| Uitzondering 2 | geen | Nog een afwijkende dag |
-| Gepauzeerd | uit | Zet alle geplande starts tijdelijk stil |
-| Melding niet gestart na | 10 min | Wanneer de trigger *Geplande ronde is niet gestart* afgaat; 0 = uit |
-| Gepland | `ma–za 00:01 Normaal, zo 00:01 Ultra schoon` | Overzicht (alleen lezen) |
+| Elke nacht Normaal, zondag Ultra schoon | Elke dag, 00:01, Normaal | zondag → Ultra schoon |
+| Werkdagen Normaal, zaterdag Ultra 180 min, zondag niet | Maandag – vrijdag, 00:01, Normaal | zaterdag aan, Ultra schoon, 180 |
+| Elke dag behalve woensdag, in het weekend later | Elke dag, 00:01, Normaal | woensdag uit; za en zo 08:00 |
 
-Een paar voorbeelden:
-
-| Wat je wilt | Schoonmaken op | Uitzonderingen |
-|---|---|---|
-| Elke nacht Normaal, zondag Ultra schoon | Elke dag, Normaal | zondag → Ultra schoon |
-| Werkdagen Normaal, zaterdag Ultra 180 min, zondag niet | Maandag – vrijdag, Normaal | zaterdag → Ultra schoon, 180 min |
-| Elke dag behalve woensdag | Elke dag | woensdag → Niet schoonmaken |
-
-**2. Weekoverzicht, per dag (voor afwijkende tijden)**
-Wil je per dag een andere tijd, of meer dan twee uitzonderingen? Ga naar **Apps → Dolphin Zwembadrobot →
-App configureren**. Daar staat per robot een tabel met elke dag: aan/uit, tijd, modus en duur. Met
-*Maandag naar alle dagen kopiëren* vul je snel alle dagen in, en daarna pas je alleen aan wat anders is.
-
-Na *Opslaan* kijkt de app of je week in de compacte vorm past. Zo ja, dan zie je hem zo terug in de
-apparaatinstellingen. Zo niet, dan staat *Schoonmaken op* daar op *Per dag (weekoverzicht)*.
+In de apparaatinstellingen (groep *Homey-schema*) zie je alleen wat er gepland staat, en waar je het instelt.
+Je kunt het schema ook helemaal vanuit Flows beheren, zie de acties hieronder.
 
 Zo werkt het:
 - De tijden zijn in de **tijdzone van je Homey**. Zomer- en wintertijd gaan vanzelf goed.
@@ -215,8 +205,9 @@ Zo werkt het:
   Fouten die tijdens de ronde optraden, staan in de eindmelding: `… Fouten: Robot zit vast (14)`.
 - *Fouten direct melden* (standaard aan): elke fout komt meteen op de tijdlijn, met omschrijving en code.
 
-**Homey-schema**
-- Zie [Homey-schema](#homey-schema): dagen, tijd, modus, duur, twee uitzonderingen, pauze, melding en overzicht.
+**Homey-schema** (alleen lezen)
+- *Instellen via*: waar je het schema instelt (het weekoverzicht van de app).
+- *Gepland*: wat er nu gepland staat, of *Uit*.
 
 **Robot** (alleen lezen, wordt automatisch bijgewerkt)
 - Model en robottype, firmware van robot en voeding, wifinetwerk, ondersteunde modi, het weekschema zoals het
@@ -308,8 +299,8 @@ en draai `homey app install`. Je robot, inlog en Flows blijven behouden.
 | `drivers/dolphin/pair/login.html`, `repair/login.html` | Inlogschermen |
 | `lib/MaytronicsApi.js` | Cognito-login met code, refresh token, profiel, robotdetails, features en AWS-sleutels |
 | `lib/DolphinMqtt.js` | MQTT over een SigV4-ondertekende websocket naar AWS IoT, plus commando's (shadow en dynamisch kanaal) |
-| `lib/homeySchedule.js` | Pure functies voor het Homey-schema: patroon en uitzonderingen, per dag, volgende start, wanneer starten, niet-gestart-controle, tijdzones |
-| `settings/index.html`, `api.js` | Weekoverzicht (App configureren) en de API waarmee die het schema leest en opslaat |
+| `lib/homeySchedule.js` | Pure functies voor het Homey-schema: week per dag, snel invullen, volgende start, wanneer starten, niet-gestart-controle, tijdzones, omzetten van oudere versies |
+| `settings/index.html`, `api.js` | Weekoverzicht (Configureren) en de API waarmee die het schema leest en opslaat. Het schema staat in de opslag van het apparaat. |
 | `lib/robotState.js` | Pure functies: status, filter, fouten, volgende ronde, schema, meldingsteksten |
 | `lib/texts.js` | Foutcodes met uitleg en modusnamen (en/nl) |
 | `vendor/mqtt.js` | Gebundelde mqtt.js (`npm install && npm run bundle` om te vernieuwen) |

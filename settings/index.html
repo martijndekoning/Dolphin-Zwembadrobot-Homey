@@ -4,21 +4,33 @@
   <meta charset="utf-8">
   <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
   <style>
-    .robot { margin: 0 0 28px; }
+    .robot { margin: 0 0 32px; }
     .robot h2 { margin: 0 0 4px; font-size: 18px; }
-    .meta { color: #666; font-size: 13px; margin: 2px 0; }
-    table.week { width: 100%; border-collapse: collapse; margin: 10px 0; }
-    table.week th { text-align: left; font-size: 12px; font-weight: 600; color: #666; padding: 4px 4px; }
-    table.week td { padding: 4px 4px; border-top: 1px solid #eee; vertical-align: middle; }
+    .meta { color: #666; font-size: 13px; margin: 2px 0 12px; }
+    .switch { display: flex; align-items: center; gap: 10px; font-weight: 600; margin: 8px 0 14px; cursor: pointer; }
+    input[type=checkbox].box { width: 20px; height: 20px; margin: 0; accent-color: #0A6FB5; cursor: pointer; }
+    .card { background: rgba(10, 111, 181, 0.06); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; }
+    .card .label { font-size: 12px; font-weight: 600; color: #666; margin-bottom: 6px; }
+    .card .hint { font-size: 12px; color: #888; margin-top: 6px; }
+    .quick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .quick select, .quick input { width: auto; min-width: 0; }
+    .quick input[type=number] { width: 70px; }
+    table.week { width: 100%; border-collapse: collapse; margin: 4px 0 10px; }
+    table.week th { text-align: left; font-size: 12px; font-weight: 600; color: #666; padding: 4px; }
+    table.week td { padding: 4px; border-top: 1px solid #eee; vertical-align: middle; }
     table.week td.day { white-space: nowrap; font-weight: 500; }
-    table.week tr.off td:not(.day):not(.on) { opacity: 0.35; }
+    table.week td.on { width: 28px; text-align: center; }
+    table.week tr.off td.cfg { opacity: 0.35; }
     table.week input[type=time], table.week select { width: 100%; }
     table.week input[type=number] { width: 70px; }
-    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+    .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+    .row label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+    .row input[type=number] { width: 70px; }
     .status { font-size: 13px; }
     .status.ok { color: #1a7f37; }
     .status.err { color: #c62828; }
     button.link { background: none; border: none; color: #0A6FB5; padding: 0; cursor: pointer; font-size: 13px; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
@@ -28,6 +40,12 @@
 
   <script type="text/javascript">
     const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+    const PATTERNS = {
+      daily: DAYS,
+      mon_sat: DAYS.slice(0, 6),
+      mon_fri: DAYS.slice(0, 5),
+      weekend: ['saturday', 'sunday'],
+    };
     let H;
 
     function el(tag, attrs, children) {
@@ -37,13 +55,21 @@
         else if (k === 'checked' || k === 'value') node[k] = v;
         else node.setAttribute(k, v);
       });
-      (children || []).forEach((c) => node.appendChild(c));
+      (children || []).forEach((c) => node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c));
       return node;
     }
 
+    const t = (key) => H.__(`settings.${key}`);
+
     function meta(robot) {
-      return `${H.__('settings.planned')}: ${robot.summary || H.__('settings.nothing')} · `
-        + `${H.__('settings.next')}: ${robot.next || H.__('settings.nothing')}`;
+      const planned = robot.enabled ? (robot.summary || t('nothing')) : t('off');
+      return `${t('planned')}: ${planned} · ${t('next')}: ${robot.next || t('nothing')}`;
+    }
+
+    function modeSelect(modes, value) {
+      const select = el('select', { class: 'homey-form-select' }, modes.map((m) => el('option', { value: m.id, text: m.name })));
+      select.value = value;
+      return select;
     }
 
     function renderRobot(robot) {
@@ -52,52 +78,87 @@
       const info = el('p', { class: 'meta', text: meta(robot) });
       box.appendChild(info);
 
+      const enabled = el('input', { type: 'checkbox', class: 'box', checked: robot.enabled });
+      box.appendChild(el('label', { class: 'switch' }, [enabled, t('enabled')]));
+
+      const body = el('div', { class: robot.enabled ? '' : 'hidden' });
+      enabled.addEventListener('change', () => { body.className = enabled.checked ? '' : 'hidden'; });
+      box.appendChild(body);
+
       const modes = robot.modes.slice();
       DAYS.forEach((d) => {
         const m = robot.week[d].mode;
         if (!modes.some((x) => x.id === m)) modes.push({ id: m, name: m });
       });
 
+      // Quick fill
+      const qDays = el('select', { class: 'homey-form-select' }, Object.keys(PATTERNS).map((p) => el('option', { value: p, text: t(`patterns.${p}`) })));
+      const qTime = el('input', { type: 'time', class: 'homey-form-input', value: robot.week.monday.time || '00:01' });
+      const qMode = modeSelect(modes, robot.week.monday.mode || 'all');
+      const qMin = el('input', { type: 'number', class: 'homey-form-input', min: '0', max: '600', step: '5', value: '0', placeholder: t('minutesHint') });
+      const qApply = el('button', { class: 'homey-button-secondary-shadow', type: 'button', text: t('apply') });
+      body.appendChild(el('div', { class: 'card' }, [
+        el('div', { class: 'label', text: t('quick') }),
+        el('div', { class: 'quick' }, [qDays, t('at'), qTime, qMode, qMin, el('span', { text: t('minutes').toLowerCase() }), qApply]),
+        el('div', { class: 'hint', text: t('quickHint') }),
+      ]));
+
+      // Week table
       const table = el('table', { class: 'week' });
-      table.appendChild(el('tr', {}, ['day', 'clean', 'time', 'mode', 'minutes'].map((k) => el('th', { text: H.__(`settings.${k}`) }))));
+      table.appendChild(el('tr', {}, ['day', 'clean', 'time', 'mode', 'minutes'].map((k) => el('th', { text: t(k) }))));
       const rows = {};
+      const setRow = (r, d) => {
+        r.on.checked = d.on;
+        r.time.value = d.time;
+        r.mode.value = d.mode;
+        r.minutes.value = String(d.duration || 0);
+        r.tr.className = d.on ? '' : 'off';
+      };
       DAYS.forEach((day) => {
         const d = robot.week[day];
-        const on = el('input', { type: 'checkbox', class: 'homey-form-checkbox-input', checked: d.on });
-        const time = el('input', { type: 'time', class: 'homey-form-input', value: d.time });
-        const mode = el('select', { class: 'homey-form-select' }, modes.map((m) => el('option', { value: m.id, text: m.name })));
-        mode.value = d.mode;
-        const minutes = el('input', {
-          type: 'number', class: 'homey-form-input', min: '0', max: '600', step: '5', value: String(d.duration || 0), placeholder: H.__('settings.minutesHint'),
-        });
-        const tr = el('tr', { class: d.on ? '' : 'off' }, [
-          el('td', { class: 'day', text: H.__(`settings.days.${day}`) }),
-          el('td', { class: 'on' }, [on]),
-          el('td', {}, [time]),
-          el('td', {}, [mode]),
-          el('td', {}, [minutes]),
+        const r = {
+          on: el('input', { type: 'checkbox', class: 'box' }),
+          time: el('input', { type: 'time', class: 'homey-form-input' }),
+          mode: modeSelect(modes, d.mode),
+          minutes: el('input', { type: 'number', class: 'homey-form-input', min: '0', max: '600', step: '5', placeholder: t('minutesHint') }),
+        };
+        r.tr = el('tr', {}, [
+          el('td', { class: 'day', text: t(`days.${day}`) }),
+          el('td', { class: 'on' }, [r.on]),
+          el('td', { class: 'cfg' }, [r.time]),
+          el('td', { class: 'cfg' }, [r.mode]),
+          el('td', { class: 'cfg' }, [r.minutes]),
         ]);
-        on.addEventListener('change', () => { tr.className = on.checked ? '' : 'off'; });
-        rows[day] = { on, time, mode, minutes, tr };
-        table.appendChild(tr);
+        r.on.addEventListener('change', () => { r.tr.className = r.on.checked ? '' : 'off'; });
+        setRow(r, d);
+        rows[day] = r;
+        table.appendChild(r.tr);
       });
-      box.appendChild(table);
+      body.appendChild(table);
 
-      const paused = el('input', { type: 'checkbox', checked: robot.paused, id: `paused-${robot.id}` });
-      const status = el('span', { class: 'status' });
-      const copy = el('button', { class: 'link', type: 'button', text: H.__('settings.copy') });
+      qApply.addEventListener('click', () => {
+        PATTERNS[qDays.value].forEach((day) => setRow(rows[day], {
+          on: true, time: qTime.value, mode: qMode.value, duration: Number(qMin.value) || 0,
+        }));
+      });
+
+      const copy = el('button', { class: 'link', type: 'button', text: t('copy') });
       copy.addEventListener('click', () => {
         const src = rows.monday;
-        DAYS.forEach((day) => {
-          const r = rows[day];
-          r.on.checked = src.on.checked;
-          r.time.value = src.time.value;
-          r.mode.value = src.mode.value;
-          r.minutes.value = src.minutes.value;
-          r.tr.className = r.on.checked ? '' : 'off';
-        });
+        DAYS.forEach((day) => setRow(rows[day], {
+          on: src.on.checked, time: src.time.value, mode: src.mode.value, duration: Number(src.minutes.value) || 0,
+        }));
       });
-      const save = el('button', { class: 'homey-button-primary-shadow', type: 'button', text: H.__('settings.save') });
+
+      const paused = el('input', { type: 'checkbox', class: 'box', checked: robot.paused });
+      const alert = el('input', {
+        type: 'number', class: 'homey-form-input', min: '0', max: '120', step: '5', value: String(robot.alertMinutes),
+      });
+      body.appendChild(el('div', { class: 'row' }, [el('label', {}, [paused, t('paused')]), copy]));
+      body.appendChild(el('div', { class: 'row' }, [el('label', { title: t('alertHint') }, [t('alert'), alert])]));
+
+      const status = el('span', { class: 'status' });
+      const save = el('button', { class: 'homey-button-primary-shadow', type: 'button', text: t('save') });
       save.addEventListener('click', () => {
         const week = {};
         DAYS.forEach((day) => {
@@ -108,21 +169,20 @@
         });
         status.className = 'status';
         status.textContent = '…';
-        H.api('PUT', `/robots/${encodeURIComponent(robot.id)}/week`, { week, paused: paused.checked }, (err, result) => {
+        const body2 = {
+          enabled: enabled.checked, paused: paused.checked, alertMinutes: Number(alert.value) || 0, week,
+        };
+        H.api('PUT', `/robots/${encodeURIComponent(robot.id)}/week`, body2, (err, result) => {
           if (err) {
             status.className = 'status err';
-            status.textContent = `${H.__('settings.error')}: ${err.message || err}`;
+            status.textContent = `${t('error')}: ${err.message || err}`;
             return;
           }
           status.className = 'status ok';
-          status.textContent = H.__('settings.saved');
+          status.textContent = t('saved');
           info.textContent = meta(result);
         });
       });
-      box.appendChild(el('div', { class: 'row' }, [
-        el('label', {}, [paused, document.createTextNode(` ${H.__('settings.paused')}`)]),
-        copy,
-      ]));
       box.appendChild(el('div', { class: 'row' }, [save, status]));
       return box;
     }
@@ -134,7 +194,7 @@
         if (err) {
           root.appendChild(el('p', { class: 'status err', text: err.message || String(err) }));
         } else if (!robots.length) {
-          root.appendChild(el('p', { text: Homey.__('settings.none') }));
+          root.appendChild(el('p', { text: t('none') }));
         } else {
           robots.forEach((r) => root.appendChild(renderRobot(r)));
         }

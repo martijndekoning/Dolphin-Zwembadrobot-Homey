@@ -113,15 +113,6 @@ class DolphinDevice extends Homey.Device {
   }
 
   async onSettings({ newSettings, changedKeys }) {
-    for (const key of changedKeys) {
-      if (key === 'hs_time' && !HS.parseTime(newSettings[key])) {
-        throw new Error(this.homey.__('errors.invalid_time', { time: newSettings[key] }));
-      }
-    }
-    if (changedKeys.some((k) => k.startsWith('hs_'))) {
-      // Settings are saved after this returns: update with the new values
-      this.homey.setTimeout(() => this._onHomeyScheduleChanged().catch(this.error), 500);
-    }
     if (changedKeys.includes('debug_logging')) {
       this.mqtt.debug = Boolean(newSettings.debug_logging);
       this.mqtt._loggedFullShadow = false;
@@ -366,7 +357,11 @@ class DolphinDevice extends Homey.Device {
   }
 
   async _onHomeyScheduleChanged() {
-    await this._setSettingIfChanged('hs_summary', HS.summary(this._sched(), this._lang) || (this._lang === 'nl' ? 'Niets' : 'Nothing'));
+    const nl = this._lang === 'nl';
+    let summary = HS.summary(this._sched(), this._lang) || (nl ? 'Niets' : 'Nothing');
+    if (!this.getStoreValue('hs_enabled')) summary = nl ? 'Uit' : 'Off';
+    await this._setSettingIfChanged('hs_summary', summary);
+    await this._setSettingIfChanged('hs_where', nl ? 'Apps → Dolphin Zwembadrobot → Configureren' : 'Apps → Dolphin Pool Robot → Configure');
     this._scheduleHomeyTimer();
     await this._updateClock();
   }
@@ -432,82 +427,120 @@ class DolphinDevice extends Homey.Device {
     return HS.plannedToday(this._sched(), Date.now(), this._timeZone());
   }
 
+  isHomeySchedulePaused() {
+    return Boolean(this.getStoreValue('hs_paused'));
+  }
+
+  /** One day, or 'all', from a Flow; turns the schedule on. */
   async setHomeyScheduleDay(day, time, mode, duration) {
     if (!HS.parseTime(time)) throw new Error(this.homey.__('errors.invalid_time', { time }));
     this._requireMode(mode);
-    await this._applySchedule(HS.withDay(this._sched(), day, { on: true, time, mode, duration }));
-  }
-
-  async disableHomeyScheduleDay(day) {
-    await this._applySchedule(HS.withDay(this._sched(), day, { on: false }));
-  }
-
-  /** Compact schedule from a Flow: days, time, mode and duration; exceptions stay as they are. */
-  async setHomeySchedule(pattern, time, mode, duration) {
-    if (!HS.parseTime(time)) throw new Error(this.homey.__('errors.invalid_time', { time }));
-    this._requireMode(mode);
     await this._applySchedule({
-      hs_pattern: pattern, hs_time: time, hs_mode: mode, hs_duration: Math.max(0, Math.round(Number(duration) || 0)),
+      hs_enabled: true,
+      hs_week: HS.fillWeek(this.getStoreValue('hs_week'), day, { on: true, time, mode, duration }),
     });
   }
 
-  /** Per-day schedule for the week overview. */
+  async disableHomeyScheduleDay(day) {
+    const week = HS.fillWeek(this.getStoreValue('hs_week'), day, { on: false });
+    const anyOn = HS.WEEK.some((d) => week[d].on);
+    await this._applySchedule({ hs_week: week, ...(anyOn ? {} : { hs_enabled: false }) });
+  }
+
+  /** Several days at once from a Flow (every day, Mon–Sat …); other days stay as they are. */
+  async setHomeySchedule(pattern, time, mode, duration) {
+    await this.setHomeyScheduleDay(pattern, time, mode, duration);
+  }
+
+  /** Everything the week overview shows. */
   getHomeyWeek() {
     const sched = this._sched();
+    const week = HS.weekFromEntries(HS.entries({ ...sched, hs_enabled: true }));
+    const next = this._homeyNext();
     return {
-      pattern: sched.hs_pattern || 'off',
+      enabled: Boolean(sched.hs_enabled),
       paused: Boolean(sched.hs_paused),
-      week: HS.weekFromEntries(HS.entries(sched), sched.hs_time || '00:01'),
-      summary: HS.summary(sched, this._lang),
-      next: (() => { const n = this._homeyNext(); return n ? HS.occurrenceText(n, this._lang) : null; })(),
+      alertMinutes: sched.hs_alert_minutes,
+      week,
+      summary: sched.hs_enabled ? HS.summary(sched, this._lang) : null,
+      next: next ? HS.occurrenceText(next, this._lang) : null,
       modes: this.supportedModes().map((id) => ({ id, name: modeName(id, this._lang) })),
     };
   }
 
-  /** Save the week overview; stored compactly when it fits a pattern. */
-  async saveHomeyWeek(week) {
-    const list = {};
+  /** Save from the week overview. */
+  async saveHomeyWeek({
+    enabled, paused, alertMinutes, week,
+  } = {}) {
+    const clean = {};
     for (const day of HS.WEEK) {
       const d = (week || {})[day] || {};
-      if (!d.on) continue;
-      const time = HS.parseTime(d.time);
-      if (!time) throw new Error(this.homey.__('errors.invalid_time', { time: d.time }));
-      this._requireMode(d.mode);
-      list[day] = { time, mode: d.mode, duration: Math.max(0, Math.round(Number(d.duration) || 0)) };
+      const on = Boolean(d.on);
+      const time = d.time || '00:01';
+      if (on && !HS.parseTime(time)) throw new Error(this.homey.__('errors.invalid_time', { time }));
+      if (on && enabled) this._requireMode(d.mode);
+      clean[day] = {
+        on, time, mode: d.mode || 'all', duration: Math.max(0, Math.round(Number(d.duration) || 0)),
+      };
     }
-    await this._applySchedule(HS.compactSettings(list));
+    const alert = Math.min(120, Math.max(0, Math.round(Number(alertMinutes))));
+    await this._applySchedule({
+      hs_enabled: Boolean(enabled),
+      hs_paused: Boolean(paused),
+      hs_alert_minutes: Number.isNaN(alert) ? 10 : alert,
+      hs_week: clean,
+    });
     return this.getHomeyWeek();
   }
 
   _sched() {
-    return { ...this.getSettings(), hs_week: this.getStoreValue('hs_week') || null };
+    const alert = this.getStoreValue('hs_alert_minutes');
+    return {
+      hs_enabled: Boolean(this.getStoreValue('hs_enabled')),
+      hs_paused: Boolean(this.getStoreValue('hs_paused')),
+      hs_alert_minutes: typeof alert === 'number' ? alert : 10,
+      hs_week: this.getStoreValue('hs_week') || null,
+    };
   }
 
-  /** Store a schedule: hs_week in the device store, the rest in the settings. */
+  /** Store schedule values in the device store. */
   async _applySchedule(changes) {
-    const { hs_week: week, ...settings } = changes;
-    if (week !== undefined) await this.setStoreValue('hs_week', week);
-    if (Object.keys(settings).length) await this.setSettings(settings);
+    for (const [key, value] of Object.entries(changes)) {
+      await this.setStoreValue(key, value);
+    }
     await this._onHomeyScheduleChanged();
   }
 
-  /** Version 0.3.0 kept a group per day; convert that once to the compact form. */
+  /**
+   * Earlier versions kept the schedule in the device settings: per day (0.3.0)
+   * or as days plus exceptions (0.4.x). Convert that once to the store.
+   */
   async _migrateSchedule() {
-    if (this.getStoreValue('hs_migrated')) return;
-    const legacy = HS.legacyEntries(this.getSettings());
-    if (legacy && Object.keys(legacy).length) {
-      const compact = HS.compactSettings(legacy);
-      this.log('Homey schedule converted:', compact.hs_pattern);
-      const { hs_week: week, ...settings } = compact;
-      if (week) await this.setStoreValue('hs_week', week);
-      await this.setSettings(settings).catch(this.error);
+    if (this.getStoreValue('hs_v2')) return;
+    const settings = this.getSettings();
+    const storedWeek = this.getStoreValue('hs_week');
+    let list = null;
+    let enabled = false;
+    if (settings.hs_pattern !== undefined) {
+      list = HS.compactEntries({ ...settings, hs_week: storedWeek });
+      enabled = settings.hs_pattern !== 'off' && Object.keys(list).length > 0;
+    } else {
+      list = HS.legacyEntries(settings);
+      enabled = Boolean(list && Object.keys(list).length);
     }
-    await this.setStoreValue('hs_migrated', true);
+    if (list) {
+      const fallback = HS.parseTime(settings.hs_time) ? settings.hs_time : '00:01';
+      await this.setStoreValue('hs_week', HS.weekFromEntries(list, fallback));
+      await this.setStoreValue('hs_enabled', enabled);
+      await this.setStoreValue('hs_paused', Boolean(settings.hs_paused));
+      if (typeof settings.hs_alert_minutes === 'number') await this.setStoreValue('hs_alert_minutes', settings.hs_alert_minutes);
+      this.log('Homey schedule moved to the week overview, enabled:', enabled);
+    }
+    await this.setStoreValue('hs_v2', true);
   }
 
   async setHomeySchedulePaused(paused) {
-    await this.setSettings({ hs_paused: Boolean(paused) });
-    await this._onHomeyScheduleChanged();
+    await this._applySchedule({ hs_paused: Boolean(paused) });
   }
 
   async skipNextHomeyCycle() {

@@ -11,7 +11,7 @@ ON THE DEVICE
 - LED and water temperature on robots that have them (for example the M700).
 
 HOMEY SCHEDULE
-Let Homey start the robot at set times. In the device settings you choose the days (every day, Mon–Sat, Mon–Fri or weekend), the time, the mode and the duration, plus up to two exceptions, for example Regular every night and Ultra clean on Sunday. For a different time per day, use the week overview under Configure app. Next cycle shows when the robot starts again. From a Flow you can pause the schedule, skip the next cycle or run it once in another mode, and a trigger tells you when a planned cycle did not start.
+Let Homey start the robot at set times. In the app's week overview (Configure) you fill in the days with one click (every day, Mon–Sat, Mon–Fri or weekend) and then adjust the time, mode and duration per day, for example Regular every night and Ultra clean on Sunday. Next cycle shows when the robot starts again. From a Flow you can pause the schedule, skip the next cycle or run it once in another mode, and a trigger tells you when a planned cycle did not start.
 
 FLOWS
 When: cleaning started or finished (with minutes), error occurred or cleared, filter (almost) full, power supply offline or back online, water temperature reported, planned cycle did not start, login expired.

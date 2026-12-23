@@ -23,8 +23,7 @@ module.exports = {
 
   async putWeek({ homey, params, body }) {
     const device = findRobot(homey, params.id);
-    if (body && typeof body.paused === 'boolean') await device.setHomeySchedulePaused(body.paused);
-    const result = await device.saveHomeyWeek(body && body.week);
+    const result = await device.saveHomeyWeek(body || {});
     return { id: params.id, name: device.getName(), ...result };
   },
 };

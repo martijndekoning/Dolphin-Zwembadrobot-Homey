@@ -26,5 +26,9 @@
   "0.4.1": {
     "en": "Shorter app description.",
     "nl": "Kortere app-omschrijving."
+  },
+  "0.5.0": {
+    "en": "The Homey schedule is now set up entirely in the week overview (Configure): on/off, quick fill per group of days, a table per day, pause and alert. The device settings only show what is planned. Your schedule is converted automatically.",
+    "nl": "Het Homey-schema stel je nu helemaal in via het weekoverzicht (Configureren): aan/uit, snel invullen per groep dagen, een tabel per dag, pauze en melding. De apparaatinstellingen tonen alleen wat er gepland staat. Je schema wordt automatisch omgezet."
   }
 }
