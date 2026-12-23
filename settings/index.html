@@ -24,19 +24,20 @@
     .card .hint { font-size: 12px; color: #888; }
     table.week { width: 100%; border-collapse: collapse; margin: 4px 0 6px; table-layout: fixed; }
     table.week col.c-day { width: 22%; }
-    table.week col.c-on { width: 32px; }
+    table.week col.c-on { width: 44px; }
     table.week col.c-time { width: 104px; }
     table.week col.c-min { width: 76px; }
     table.week th { text-align: left; font-size: 12px; font-weight: 600; color: #666; padding: 4px; }
     table.week td { padding: 4px; border-top: 1px solid #eee; vertical-align: middle; }
     table.week td.day { white-space: nowrap; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
-    table.week td.on { width: 28px; text-align: center; }
+    table.week td.on, table.week th.on { text-align: center; }
     table.week tr.off td.cfg { opacity: 0.35; }
     table.week input, table.week select { width: 100%; min-width: 0; box-sizing: border-box; }
     .below { margin: 0 0 16px; }
     .options { display: flex; flex-direction: column; gap: 12px; margin: 6px 0 18px; }
     .options .inline { display: flex; align-items: center; gap: 10px; font-size: 15px; }
-    .options .inline input { width: 80px; }
+    .options .inline span { flex: 1; }
+    .options .inline input { width: 90px !important; flex: none; }
     .options .sub { font-size: 12px; color: #888; margin-top: -6px; }
     .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
     .status { font-size: 13px; }
@@ -54,7 +55,7 @@
       table.week th, table.week td { padding: 3px 2px; }
       table.week td.day { font-size: 14px; }
       table.week col.c-day { width: 22%; }
-      table.week col.c-on { width: 26px; }
+      table.week col.c-on { width: 40px; }
       table.week col.c-time { width: 96px; }
       table.week col.c-min { width: 54px; }
       table.week input, table.week select { padding-left: 6px !important; padding-right: 4px !important; font-size: 14px !important; }
@@ -138,7 +139,7 @@
       // Week table
       const table = el('table', { class: 'week' });
       table.appendChild(el('colgroup', {}, ['c-day', 'c-on', 'c-time', 'c-mode', 'c-min'].map((c) => el('col', { class: c }))));
-      table.appendChild(el('tr', {}, ['day', 'clean', 'time', 'mode', 'minutes'].map((k) => el('th', { text: t(k) }))));
+      table.appendChild(el('tr', {}, ['day', 'clean', 'time', 'mode', 'minutes'].map((k) => el('th', { text: t(k), class: k === 'clean' ? 'on' : '' }))));
       const rows = {};
       const setRow = (r, d) => {
         r.on.checked = d.on;

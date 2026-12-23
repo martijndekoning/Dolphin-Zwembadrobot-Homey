@@ -23,7 +23,7 @@
   "settings": {
     "title": "Homey schedule",
     "intro": "Homey starts the robot at these times, separate from the robot's own schedule in the MyDolphin Plus app. Do not use both for the same time.",
-    "clean": "Clean",
+    "clean": "On",
     "day": "Day",
     "time": "Time",
     "mode": "Mode",
