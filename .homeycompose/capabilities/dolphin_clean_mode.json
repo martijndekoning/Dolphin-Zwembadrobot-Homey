@@ -1,0 +1,97 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Clean mode",
+    "nl": "Schoonmaakmodus"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/icon.svg",
+  "values": [
+    {
+      "id": "all",
+      "title": {
+        "en": "Regular",
+        "nl": "Normaal"
+      }
+    },
+    {
+      "id": "short",
+      "title": {
+        "en": "Fast",
+        "nl": "Snel"
+      }
+    },
+    {
+      "id": "floor",
+      "title": {
+        "en": "Floor only",
+        "nl": "Alleen vloer"
+      }
+    },
+    {
+      "id": "water",
+      "title": {
+        "en": "Water line",
+        "nl": "Waterlijn"
+      }
+    },
+    {
+      "id": "ultra",
+      "title": {
+        "en": "Ultra clean",
+        "nl": "Ultra schoon"
+      }
+    },
+    {
+      "id": "stairs",
+      "title": {
+        "en": "Full coverage",
+        "nl": "Volledige dekking"
+      }
+    },
+    {
+      "id": "pickup",
+      "title": {
+        "en": "Pickup",
+        "nl": "Ophalen"
+      }
+    },
+    {
+      "id": "cove",
+      "title": {
+        "en": "Cove",
+        "nl": "Hoeken"
+      }
+    },
+    {
+      "id": "spot",
+      "title": {
+        "en": "Spot",
+        "nl": "Spot"
+      }
+    },
+    {
+      "id": "wall",
+      "title": {
+        "en": "Walls",
+        "nl": "Wanden"
+      }
+    },
+    {
+      "id": "tictac",
+      "title": {
+        "en": "Tic tac",
+        "nl": "Tic tac"
+      }
+    },
+    {
+      "id": "custom",
+      "title": {
+        "en": "Custom",
+        "nl": "Aangepast"
+      }
+    }
+  ]
+}

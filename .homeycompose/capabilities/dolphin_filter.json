@@ -1,0 +1,18 @@
+{
+  "type": "enum",
+  "title": { "en": "Filter", "nl": "Filter" },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/icon.svg",
+  "values": [
+    { "id": "unknown", "title": { "en": "Unknown", "nl": "Onbekend" } },
+    { "id": "empty", "title": { "en": "Empty", "nl": "Leeg" } },
+    { "id": "partially_full", "title": { "en": "Partially full", "nl": "Deels vol" } },
+    { "id": "getting_full", "title": { "en": "Getting full", "nl": "Raakt vol" } },
+    { "id": "almost_full", "title": { "en": "Almost full", "nl": "Bijna vol" } },
+    { "id": "full", "title": { "en": "Full", "nl": "Vol" } },
+    { "id": "fault", "title": { "en": "Fault", "nl": "Storing" } },
+    { "id": "not_available", "title": { "en": "Not available", "nl": "Niet beschikbaar" } }
+  ]
+}

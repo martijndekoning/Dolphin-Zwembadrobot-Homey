@@ -1,0 +1,52 @@
+{
+  "id": "com.github.martijndekoning.dolphin",
+  "version": "0.2.0",
+  "compatibility": ">=12.0.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Dolphin Pool Robot",
+    "nl": "Dolphin Zwembadrobot"
+  },
+  "description": {
+    "en": "Control your WiFi Dolphin pool robot (unofficial)",
+    "nl": "Bedien je wifi Dolphin zwembadrobot (onofficieel)"
+  },
+  "category": [
+    "appliances"
+  ],
+  "permissions": [],
+  "brandColor": "#0077B6",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Martijn de Koning"
+  },
+  "source": "https://github.com/martijndekoning/Dolphin-Zwembadrobot-Homey",
+  "homepage": "https://github.com/martijndekoning/Dolphin-Zwembadrobot-Homey",
+  "support": "https://github.com/martijndekoning/Dolphin-Zwembadrobot-Homey/issues",
+  "bugs": {
+    "url": "https://github.com/martijndekoning/Dolphin-Zwembadrobot-Homey/issues"
+  },
+  "tags": {
+    "en": [
+      "dolphin",
+      "maytronics",
+      "pool",
+      "robot",
+      "pool cleaner"
+    ],
+    "nl": [
+      "dolphin",
+      "maytronics",
+      "zwembad",
+      "robot",
+      "zwembadrobot"
+    ]
+  }
+}

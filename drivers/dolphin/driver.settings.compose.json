@@ -1,0 +1,325 @@
+[
+  {
+    "type": "group",
+    "label": {
+      "en": "Cleaning",
+      "nl": "Schoonmaken"
+    },
+    "children": [
+      {
+        "id": "default_mode",
+        "type": "dropdown",
+        "label": {
+          "en": "Mode when turned on",
+          "nl": "Modus bij aanzetten"
+        },
+        "hint": {
+          "en": "Clean mode used when you turn the robot on from the device tile.",
+          "nl": "Schoonmaakmodus als je de robot aanzet vanaf de tegel."
+        },
+        "value": "all",
+        "values": [
+          {
+            "id": "all",
+            "label": {
+              "en": "Regular",
+              "nl": "Normaal"
+            }
+          },
+          {
+            "id": "short",
+            "label": {
+              "en": "Fast",
+              "nl": "Snel"
+            }
+          },
+          {
+            "id": "floor",
+            "label": {
+              "en": "Floor only",
+              "nl": "Alleen vloer"
+            }
+          },
+          {
+            "id": "water",
+            "label": {
+              "en": "Water line",
+              "nl": "Waterlijn"
+            }
+          },
+          {
+            "id": "ultra",
+            "label": {
+              "en": "Ultra clean",
+              "nl": "Ultra schoon"
+            }
+          },
+          {
+            "id": "stairs",
+            "label": {
+              "en": "Full coverage",
+              "nl": "Volledige dekking"
+            }
+          }
+        ]
+      },
+      {
+        "id": "duration_all",
+        "type": "number",
+        "label": {
+          "en": "Duration Regular (min)",
+          "nl": "Duur Normaal (min)"
+        },
+        "hint": {
+          "en": "0 = the robot keeps its own cycle time for this mode.",
+          "nl": "0 = de robot houdt zijn eigen cyclustijd voor deze modus."
+        },
+        "value": 0,
+        "min": 0,
+        "max": 600,
+        "step": 5
+      },
+      {
+        "id": "duration_short",
+        "type": "number",
+        "label": {
+          "en": "Duration Fast (min)",
+          "nl": "Duur Snel (min)"
+        },
+        "hint": {
+          "en": "0 = the robot keeps its own cycle time for this mode.",
+          "nl": "0 = de robot houdt zijn eigen cyclustijd voor deze modus."
+        },
+        "value": 0,
+        "min": 0,
+        "max": 600,
+        "step": 5
+      },
+      {
+        "id": "duration_floor",
+        "type": "number",
+        "label": {
+          "en": "Duration Floor only (min)",
+          "nl": "Duur Alleen vloer (min)"
+        },
+        "hint": {
+          "en": "0 = the robot keeps its own cycle time for this mode.",
+          "nl": "0 = de robot houdt zijn eigen cyclustijd voor deze modus."
+        },
+        "value": 0,
+        "min": 0,
+        "max": 600,
+        "step": 5
+      },
+      {
+        "id": "duration_water",
+        "type": "number",
+        "label": {
+          "en": "Duration Water line (min)",
+          "nl": "Duur Waterlijn (min)"
+        },
+        "hint": {
+          "en": "0 = the robot keeps its own cycle time for this mode.",
+          "nl": "0 = de robot houdt zijn eigen cyclustijd voor deze modus."
+        },
+        "value": 0,
+        "min": 0,
+        "max": 600,
+        "step": 5
+      },
+      {
+        "id": "duration_ultra",
+        "type": "number",
+        "label": {
+          "en": "Duration Ultra clean (min)",
+          "nl": "Duur Ultra schoon (min)"
+        },
+        "hint": {
+          "en": "0 = the robot keeps its own cycle time for this mode.",
+          "nl": "0 = de robot houdt zijn eigen cyclustijd voor deze modus."
+        },
+        "value": 0,
+        "min": 0,
+        "max": 600,
+        "step": 5
+      },
+      {
+        "id": "duration_stairs",
+        "type": "number",
+        "label": {
+          "en": "Duration Full coverage (min)",
+          "nl": "Duur Volledige dekking (min)"
+        },
+        "hint": {
+          "en": "0 = the robot keeps its own cycle time for this mode.",
+          "nl": "0 = de robot houdt zijn eigen cyclustijd voor deze modus."
+        },
+        "value": 0,
+        "min": 0,
+        "max": 600,
+        "step": 5
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Robot",
+      "nl": "Robot"
+    },
+    "children": [
+      {
+        "id": "product",
+        "type": "label",
+        "label": {
+          "en": "Model",
+          "nl": "Model"
+        },
+        "value": ""
+      },
+      {
+        "id": "robot_type",
+        "type": "label",
+        "label": {
+          "en": "Robot type",
+          "nl": "Robottype"
+        },
+        "value": ""
+      },
+      {
+        "id": "fw_robot",
+        "type": "label",
+        "label": {
+          "en": "Robot firmware",
+          "nl": "Firmware robot"
+        },
+        "value": ""
+      },
+      {
+        "id": "fw_pws",
+        "type": "label",
+        "label": {
+          "en": "Power supply firmware",
+          "nl": "Firmware voeding"
+        },
+        "value": ""
+      },
+      {
+        "id": "wifi_name",
+        "type": "label",
+        "label": {
+          "en": "WiFi network",
+          "nl": "Wifinetwerk"
+        },
+        "value": ""
+      },
+      {
+        "id": "modes_supported",
+        "type": "label",
+        "label": {
+          "en": "Supported modes",
+          "nl": "Ondersteunde modi"
+        },
+        "value": ""
+      },
+      {
+        "id": "schedule_summary",
+        "type": "label",
+        "label": {
+          "en": "Weekly schedule",
+          "nl": "Weekschema"
+        },
+        "value": ""
+      },
+      {
+        "id": "email",
+        "type": "label",
+        "label": {
+          "en": "Account",
+          "nl": "Account"
+        },
+        "value": ""
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Notifications",
+      "nl": "Meldingen"
+    },
+    "children": [
+      {
+        "id": "timeline",
+        "type": "dropdown",
+        "label": {
+          "en": "Timeline notifications",
+          "nl": "Meldingen op de tijdlijn"
+        },
+        "hint": {
+          "en": "A notification on the Homey timeline per cleaning cycle, with start and end time, duration, mode and any errors.",
+          "nl": "Een melding op de Homey-tijdlijn per schoonmaakronde, met begin- en eindtijd, duur, modus en eventuele fouten."
+        },
+        "value": "end",
+        "values": [
+          {
+            "id": "off",
+            "label": {
+              "en": "Off",
+              "nl": "Uit"
+            }
+          },
+          {
+            "id": "end",
+            "label": {
+              "en": "When a cycle ends",
+              "nl": "Als een ronde klaar is"
+            }
+          },
+          {
+            "id": "both",
+            "label": {
+              "en": "When a cycle starts and ends",
+              "nl": "Bij start en einde van een ronde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "timeline_errors",
+        "type": "checkbox",
+        "label": {
+          "en": "Notify errors right away",
+          "nl": "Fouten direct melden"
+        },
+        "hint": {
+          "en": "Also put each error on the timeline the moment it occurs.",
+          "nl": "Zet elke fout ook meteen op de tijdlijn zodra hij optreedt."
+        },
+        "value": true
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Advanced",
+      "nl": "Geavanceerd"
+    },
+    "children": [
+      {
+        "id": "debug_logging",
+        "type": "checkbox",
+        "label": {
+          "en": "Detailed logging",
+          "nl": "Uitgebreide logging"
+        },
+        "hint": {
+          "en": "Logs every message from the robot. Useful to add support for other models.",
+          "nl": "Logt elk bericht van de robot. Handig om andere modellen te ondersteunen."
+        },
+        "value": false
+      }
+    ]
+  }
+]

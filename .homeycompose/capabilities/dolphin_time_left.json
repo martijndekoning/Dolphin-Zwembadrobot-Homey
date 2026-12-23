@@ -1,0 +1,12 @@
+{
+  "type": "number",
+  "title": { "en": "Time left", "nl": "Resterende tijd" },
+  "getable": true,
+  "setable": false,
+  "units": { "en": "min", "nl": "min" },
+  "decimals": 0,
+  "min": 0,
+  "uiComponent": "sensor",
+  "icon": "/assets/icon.svg",
+  "insights": true
+}

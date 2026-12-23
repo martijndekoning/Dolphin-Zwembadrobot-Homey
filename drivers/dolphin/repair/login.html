@@ -1,0 +1,112 @@
+<style>
+  .dolphin-login { padding: 4px 0; }
+  .dolphin-login p { margin-bottom: 12px; }
+  .dolphin-login .homey-form-group { margin-bottom: 12px; }
+  .dolphin-login .error { color: #d62d20; min-height: 1.2em; }
+  .dolphin-login .hidden { display: none; }
+</style>
+
+<div class="dolphin-login">
+  <header class="homey-header">
+    <h1 class="homey-title" id="title">MyDolphin Plus</h1>
+  </header>
+
+  <div id="step-email">
+    <p id="email-help">Enter the email address of your MyDolphin Plus account. Maytronics will email you a login code.</p>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="email">Email</label>
+      <input class="homey-form-input" id="email" type="email" autocomplete="email" />
+    </div>
+    <button class="homey-button-primary-full" id="send">Send code</button>
+  </div>
+
+  <div id="step-code" class="hidden">
+    <p id="code-help">Enter the code from the email from Maytronics. It is only valid for a few minutes.</p>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="code">Code</label>
+      <input class="homey-form-input" id="code" type="text" inputmode="numeric" autocomplete="one-time-code" />
+    </div>
+    <button class="homey-button-primary-full" id="verify">Log in</button>
+    <p><a href="#" id="restart">Request a new code</a></p>
+  </div>
+
+  <p class="error" id="error"></p>
+</div>
+
+<script type="text/javascript">
+  (function () {
+    var nl = (Homey.getLanguage && Homey.getLanguage() === 'nl');
+    var t = nl ? {
+      emailHelp: 'Vul het e-mailadres van je MyDolphin Plus-account in. Maytronics mailt je een inlogcode.',
+      email: 'E-mailadres', send: 'Code versturen',
+      codeHelp: 'Vul de code in uit de mail van Maytronics. Hij is maar een paar minuten geldig.',
+      code: 'Code', verify: 'Inloggen', restart: 'Nieuwe code aanvragen',
+      noEmail: 'Vul je e-mailadres in.', noCode: 'Vul de code in.'
+    } : {
+      noEmail: 'Enter your email address.', noCode: 'Enter the code.'
+    };
+    if (nl) {
+      document.getElementById('email-help').textContent = t.emailHelp;
+      document.querySelector('label[for=email]').textContent = t.email;
+      document.getElementById('send').textContent = t.send;
+      document.getElementById('code-help').textContent = t.codeHelp;
+      document.querySelector('label[for=code]').textContent = t.code;
+      document.getElementById('verify').textContent = t.verify;
+      document.getElementById('restart').textContent = t.restart;
+    }
+
+    var stepEmail = document.getElementById('step-email');
+    var stepCode = document.getElementById('step-code');
+    var errorEl = document.getElementById('error');
+    var sendBtn = document.getElementById('send');
+    var verifyBtn = document.getElementById('verify');
+
+    function showError(err) {
+      errorEl.textContent = err ? (err.message || String(err)) : '';
+    }
+    function busy(btn, on) {
+      btn.disabled = on;
+      btn.classList.toggle('is-loading', on);
+    }
+
+    Homey.emit('get_email').then(function (email) {
+      if (email) document.getElementById('email').value = email;
+    }).catch(function () {});
+
+    sendBtn.addEventListener('click', function () {
+      var email = document.getElementById('email').value.trim();
+      if (!email) return showError({ message: t.noEmail });
+      showError(null);
+      busy(sendBtn, true);
+      Homey.emit('send_code', { email: email }).then(function () {
+        stepEmail.classList.add('hidden');
+        stepCode.classList.remove('hidden');
+        document.getElementById('code').focus();
+      }).catch(showError).finally(function () { busy(sendBtn, false); });
+    });
+
+    verifyBtn.addEventListener('click', function () {
+      var code = document.getElementById('code').value.trim();
+      if (!code) return showError({ message: t.noCode });
+      showError(null);
+      busy(verifyBtn, true);
+      Homey.emit('verify_code', { code: code }).then(function (result) {
+        if (result && result.done) {
+          Homey.done();
+        } else {
+          Homey.showView('list_devices');
+        }
+      }).catch(function (err) {
+        busy(verifyBtn, false);
+        showError(err);
+      });
+    });
+
+    document.getElementById('restart').addEventListener('click', function (e) {
+      e.preventDefault();
+      showError(null);
+      stepCode.classList.add('hidden');
+      stepEmail.classList.remove('hidden');
+    });
+  })();
+</script>

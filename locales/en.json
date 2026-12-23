@@ -1,0 +1,21 @@
+{
+  "errors": {
+    "no_email": "Enter your email address.",
+    "send_code_failed": "Could not send a login code. Check that this email address works in the MyDolphin Plus app, and wait a few minutes after several attempts.",
+    "request_code_first": "Request a code first.",
+    "wrong_code": "Wrong code, please try again.",
+    "code_expired": "The code is invalid or expired. Request a new code.",
+    "other_robot": "This account belongs to a different robot.",
+    "login_expired": "Login expired. Repair this device and log in with a new email code.",
+    "not_connected": "Not connected to the robot yet, try again in a moment.",
+    "connecting": "Connecting to MyDolphin Plus...",
+    "mode_unsupported": "This robot does not support the clean mode \"__mode__\".",
+    "no_led": "This robot has no controllable LED.",
+    "not_cleaning": "The robot is not cleaning; the duration can only be changed during a cycle.",
+    "delay_unsupported": "This robot does not support a delayed start.",
+    "power_supply_offline": "The power supply is offline (no connection to the Maytronics cloud)."
+  },
+  "notifications": {
+    "login_expired": "**__name__**: the MyDolphin Plus login has expired. Open the device, choose Repair and log in with a new email code."
+  }
+}

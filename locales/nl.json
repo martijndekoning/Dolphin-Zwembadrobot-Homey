@@ -1,0 +1,21 @@
+{
+  "errors": {
+    "no_email": "Vul je e-mailadres in.",
+    "send_code_failed": "Kon geen inlogcode versturen. Controleer of dit e-mailadres werkt in de MyDolphin Plus-app, en wacht een paar minuten na meerdere pogingen.",
+    "request_code_first": "Vraag eerst een code aan.",
+    "wrong_code": "Verkeerde code, probeer het opnieuw.",
+    "code_expired": "De code is ongeldig of verlopen. Vraag een nieuwe code aan.",
+    "other_robot": "Dit account hoort bij een andere robot.",
+    "login_expired": "Inlog verlopen. Herstel dit apparaat en log opnieuw in met een nieuwe code per mail.",
+    "not_connected": "Nog niet verbonden met de robot, probeer het zo opnieuw.",
+    "connecting": "Verbinden met MyDolphin Plus...",
+    "mode_unsupported": "Deze robot ondersteunt de schoonmaakmodus \"__mode__\" niet.",
+    "no_led": "Deze robot heeft geen bedienbare LED.",
+    "not_cleaning": "De robot maakt nu niet schoon; de duur kan alleen tijdens een ronde worden gewijzigd.",
+    "delay_unsupported": "Deze robot ondersteunt geen uitgestelde start.",
+    "power_supply_offline": "De voeding is offline (geen verbinding met de Maytronics-cloud)."
+  },
+  "notifications": {
+    "login_expired": "**__name__**: de inlog bij MyDolphin Plus is verlopen. Open het apparaat, kies Herstellen en log opnieuw in met een nieuwe code per mail."
+  }
+}

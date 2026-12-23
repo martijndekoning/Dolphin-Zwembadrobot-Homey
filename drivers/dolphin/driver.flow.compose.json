@@ -1,0 +1,813 @@
+{
+  "triggers": [
+    {
+      "id": "cleaning_started",
+      "title": {
+        "en": "Cleaning started",
+        "nl": "Schoonmaak is gestart"
+      },
+      "tokens": [
+        {
+          "name": "mode",
+          "type": "string",
+          "title": {
+            "en": "Mode",
+            "nl": "Modus"
+          },
+          "example": "Normaal"
+        }
+      ]
+    },
+    {
+      "id": "cleaning_finished",
+      "title": {
+        "en": "Cleaning finished",
+        "nl": "Schoonmaak is klaar"
+      },
+      "tokens": [
+        {
+          "name": "minutes",
+          "type": "number",
+          "title": {
+            "en": "Minutes cleaned",
+            "nl": "Minuten schoongemaakt"
+          },
+          "example": 150
+        }
+      ]
+    },
+    {
+      "id": "error_occurred",
+      "title": {
+        "en": "An error occurred",
+        "nl": "Er is een fout opgetreden"
+      },
+      "tokens": [
+        {
+          "name": "source",
+          "type": "string",
+          "title": {
+            "en": "Source",
+            "nl": "Bron"
+          },
+          "example": "robot"
+        },
+        {
+          "name": "code",
+          "type": "number",
+          "title": {
+            "en": "Error code",
+            "nl": "Foutcode"
+          },
+          "example": 14
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "title": {
+            "en": "Description",
+            "nl": "Omschrijving"
+          },
+          "example": "Robot vast"
+        },
+        {
+          "name": "instructions",
+          "type": "string",
+          "title": {
+            "en": "What to do",
+            "nl": "Wat te doen"
+          },
+          "example": "1. Haal de stekker eruit..."
+        }
+      ]
+    },
+    {
+      "id": "error_cleared",
+      "title": {
+        "en": "The error is resolved",
+        "nl": "De fout is opgelost"
+      }
+    },
+    {
+      "id": "filter_full",
+      "title": {
+        "en": "Filter is (almost) full",
+        "nl": "Filter is (bijna) vol"
+      },
+      "tokens": [
+        {
+          "name": "percentage",
+          "type": "number",
+          "title": {
+            "en": "Fill level %",
+            "nl": "Vulling %"
+          },
+          "example": 80
+        }
+      ]
+    },
+    {
+      "id": "power_supply_offline",
+      "title": {
+        "en": "Power supply went offline",
+        "nl": "Voeding is offline gegaan"
+      }
+    },
+    {
+      "id": "power_supply_online",
+      "title": {
+        "en": "Power supply is back online",
+        "nl": "Voeding is weer online"
+      }
+    },
+    {
+      "id": "temperature_reported",
+      "title": {
+        "en": "Water temperature reported",
+        "nl": "Watertemperatuur gemeld"
+      },
+      "hint": {
+        "en": "Only robots with a temperature sensor (e.g. M700).",
+        "nl": "Alleen robots met een temperatuursensor (bijv. M700)."
+      },
+      "tokens": [
+        {
+          "name": "temperature",
+          "type": "number",
+          "title": {
+            "en": "Temperature",
+            "nl": "Temperatuur"
+          },
+          "example": 26
+        }
+      ]
+    },
+    {
+      "id": "login_expired",
+      "title": {
+        "en": "Login expired",
+        "nl": "Inlog is verlopen"
+      },
+      "hint": {
+        "en": "Repair the device and log in again with a new email code.",
+        "nl": "Herstel het apparaat en log opnieuw in met een nieuwe code per mail."
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "id": "is_cleaning",
+      "title": {
+        "en": "Is !{{|not}} cleaning",
+        "nl": "Is !{{|niet}} aan het schoonmaken"
+      }
+    },
+    {
+      "id": "power_supply_online",
+      "title": {
+        "en": "Power supply is !{{|not}} online",
+        "nl": "Voeding is !{{|niet}} online"
+      }
+    },
+    {
+      "id": "has_error",
+      "title": {
+        "en": "Has !{{an|no}} error",
+        "nl": "Heeft !{{een|geen}} fout"
+      }
+    },
+    {
+      "id": "schedule_enabled",
+      "title": {
+        "en": "Schedule !{{is|is not}} on for a day",
+        "nl": "Schema !{{staat|staat niet}} aan voor een dag"
+      },
+      "titleFormatted": {
+        "en": "Schedule !{{is|is not}} on for [[day]]",
+        "nl": "Schema !{{staat|staat niet}} aan voor [[day]]"
+      },
+      "args": [
+        {
+          "name": "day",
+          "type": "dropdown",
+          "title": {
+            "en": "Day",
+            "nl": "Dag"
+          },
+          "values": [
+            {
+              "id": "monday",
+              "label": {
+                "en": "Monday",
+                "nl": "maandag"
+              }
+            },
+            {
+              "id": "tuesday",
+              "label": {
+                "en": "Tuesday",
+                "nl": "dinsdag"
+              }
+            },
+            {
+              "id": "wednesday",
+              "label": {
+                "en": "Wednesday",
+                "nl": "woensdag"
+              }
+            },
+            {
+              "id": "thursday",
+              "label": {
+                "en": "Thursday",
+                "nl": "donderdag"
+              }
+            },
+            {
+              "id": "friday",
+              "label": {
+                "en": "Friday",
+                "nl": "vrijdag"
+              }
+            },
+            {
+              "id": "saturday",
+              "label": {
+                "en": "Saturday",
+                "nl": "zaterdag"
+              }
+            },
+            {
+              "id": "sunday",
+              "label": {
+                "en": "Sunday",
+                "nl": "zondag"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mode_supported",
+      "title": {
+        "en": "Mode !{{is|is not}} supported",
+        "nl": "Modus !{{wordt|wordt niet}} ondersteund"
+      },
+      "titleFormatted": {
+        "en": "Mode [[mode]] !{{is|is not}} supported",
+        "nl": "Modus [[mode]] !{{wordt|wordt niet}} ondersteund"
+      },
+      "args": [
+        {
+          "name": "mode",
+          "type": "autocomplete",
+          "title": {
+            "en": "Mode",
+            "nl": "Modus"
+          },
+          "placeholder": {
+            "en": "Choose a mode",
+            "nl": "Kies een modus"
+          }
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "start_cleaning",
+      "title": {
+        "en": "Start cleaning",
+        "nl": "Start schoonmaak"
+      },
+      "titleFormatted": {
+        "en": "Start cleaning in [[mode]] mode for [[duration]] minutes",
+        "nl": "Start schoonmaak in modus [[mode]] voor [[duration]] minuten"
+      },
+      "hint": {
+        "en": "Duration 0 uses the duration from the settings, or the cycle time of the robot.",
+        "nl": "Bij duur 0 geldt de duur uit de instellingen, of de eigen cyclustijd van de robot."
+      },
+      "args": [
+        {
+          "name": "mode",
+          "type": "autocomplete",
+          "title": {
+            "en": "Mode",
+            "nl": "Modus"
+          },
+          "placeholder": {
+            "en": "Choose a mode",
+            "nl": "Kies een modus"
+          }
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "title": {
+            "en": "Minutes",
+            "nl": "Minuten"
+          },
+          "min": 0,
+          "max": 600,
+          "step": 5,
+          "placeholder": {
+            "en": "0 = default",
+            "nl": "0 = standaard"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stop_cleaning",
+      "title": {
+        "en": "Stop cleaning",
+        "nl": "Stop schoonmaak"
+      }
+    },
+    {
+      "id": "pickup",
+      "title": {
+        "en": "Bring robot to the pickup point",
+        "nl": "Robot naar ophaalpunt sturen"
+      },
+      "hint": {
+        "en": "Not every model supports this.",
+        "nl": "Niet elk model ondersteunt dit."
+      }
+    },
+    {
+      "id": "set_cycle_time",
+      "title": {
+        "en": "Change duration of the current cycle",
+        "nl": "Duur van de huidige ronde wijzigen"
+      },
+      "titleFormatted": {
+        "en": "Set the current cycle to [[minutes]] minutes",
+        "nl": "Zet de huidige ronde op [[minutes]] minuten"
+      },
+      "hint": {
+        "en": "Only while the robot is cleaning or starting.",
+        "nl": "Alleen terwijl de robot schoonmaakt of opstart."
+      },
+      "args": [
+        {
+          "name": "minutes",
+          "type": "number",
+          "title": {
+            "en": "Minutes",
+            "nl": "Minuten"
+          },
+          "min": 5,
+          "max": 600,
+          "step": 5
+        }
+      ]
+    },
+    {
+      "id": "set_schedule",
+      "title": {
+        "en": "Schedule a day",
+        "nl": "Dag inplannen"
+      },
+      "titleFormatted": {
+        "en": "Schedule [[day]] at [[time]] in [[mode]] mode",
+        "nl": "Plan [[day]] om [[time]] in modus [[mode]]"
+      },
+      "hint": {
+        "en": "Time is the local time of the robot.",
+        "nl": "De tijd is de lokale tijd van de robot."
+      },
+      "args": [
+        {
+          "name": "day",
+          "type": "dropdown",
+          "title": {
+            "en": "Day",
+            "nl": "Dag"
+          },
+          "values": [
+            {
+              "id": "all",
+              "label": {
+                "en": "every day",
+                "nl": "elke dag"
+              }
+            },
+            {
+              "id": "monday",
+              "label": {
+                "en": "Monday",
+                "nl": "maandag"
+              }
+            },
+            {
+              "id": "tuesday",
+              "label": {
+                "en": "Tuesday",
+                "nl": "dinsdag"
+              }
+            },
+            {
+              "id": "wednesday",
+              "label": {
+                "en": "Wednesday",
+                "nl": "woensdag"
+              }
+            },
+            {
+              "id": "thursday",
+              "label": {
+                "en": "Thursday",
+                "nl": "donderdag"
+              }
+            },
+            {
+              "id": "friday",
+              "label": {
+                "en": "Friday",
+                "nl": "vrijdag"
+              }
+            },
+            {
+              "id": "saturday",
+              "label": {
+                "en": "Saturday",
+                "nl": "zaterdag"
+              }
+            },
+            {
+              "id": "sunday",
+              "label": {
+                "en": "Sunday",
+                "nl": "zondag"
+              }
+            }
+          ]
+        },
+        {
+          "name": "time",
+          "type": "time",
+          "title": {
+            "en": "Time",
+            "nl": "Tijd"
+          }
+        },
+        {
+          "name": "mode",
+          "type": "autocomplete",
+          "title": {
+            "en": "Mode",
+            "nl": "Modus"
+          },
+          "placeholder": {
+            "en": "Choose a mode",
+            "nl": "Kies een modus"
+          }
+        }
+      ]
+    },
+    {
+      "id": "disable_schedule",
+      "title": {
+        "en": "Turn off the schedule for a day",
+        "nl": "Schema uitzetten voor een dag"
+      },
+      "titleFormatted": {
+        "en": "Turn off the schedule for [[day]]",
+        "nl": "Zet het schema uit voor [[day]]"
+      },
+      "args": [
+        {
+          "name": "day",
+          "type": "dropdown",
+          "title": {
+            "en": "Day",
+            "nl": "Dag"
+          },
+          "values": [
+            {
+              "id": "all",
+              "label": {
+                "en": "every day",
+                "nl": "elke dag"
+              }
+            },
+            {
+              "id": "monday",
+              "label": {
+                "en": "Monday",
+                "nl": "maandag"
+              }
+            },
+            {
+              "id": "tuesday",
+              "label": {
+                "en": "Tuesday",
+                "nl": "dinsdag"
+              }
+            },
+            {
+              "id": "wednesday",
+              "label": {
+                "en": "Wednesday",
+                "nl": "woensdag"
+              }
+            },
+            {
+              "id": "thursday",
+              "label": {
+                "en": "Thursday",
+                "nl": "donderdag"
+              }
+            },
+            {
+              "id": "friday",
+              "label": {
+                "en": "Friday",
+                "nl": "vrijdag"
+              }
+            },
+            {
+              "id": "saturday",
+              "label": {
+                "en": "Saturday",
+                "nl": "zaterdag"
+              }
+            },
+            {
+              "id": "sunday",
+              "label": {
+                "en": "Sunday",
+                "nl": "zondag"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "set_delay",
+      "title": {
+        "en": "Delayed start",
+        "nl": "Uitgestelde start"
+      },
+      "titleFormatted": {
+        "en": "Start at [[time]] in [[mode]] mode (delayed start)",
+        "nl": "Start om [[time]] in modus [[mode]] (uitgestelde start)"
+      },
+      "hint": {
+        "en": "Not every model supports this.",
+        "nl": "Niet elk model ondersteunt dit."
+      },
+      "args": [
+        {
+          "name": "time",
+          "type": "time",
+          "title": {
+            "en": "Time",
+            "nl": "Tijd"
+          }
+        },
+        {
+          "name": "mode",
+          "type": "autocomplete",
+          "title": {
+            "en": "Mode",
+            "nl": "Modus"
+          },
+          "placeholder": {
+            "en": "Choose a mode",
+            "nl": "Kies een modus"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cancel_delay",
+      "title": {
+        "en": "Cancel delayed start",
+        "nl": "Uitgestelde start annuleren"
+      },
+      "hint": {
+        "en": "Not every model supports this.",
+        "nl": "Niet elk model ondersteunt dit."
+      }
+    },
+    {
+      "id": "reset_filter",
+      "title": {
+        "en": "Reset filter indicator",
+        "nl": "Filterindicator resetten"
+      }
+    },
+    {
+      "id": "set_led",
+      "title": {
+        "en": "Turn LED on or off",
+        "nl": "LED aan- of uitzetten"
+      },
+      "titleFormatted": {
+        "en": "Turn LED [[state]]",
+        "nl": "Zet LED [[state]]"
+      },
+      "hint": {
+        "en": "Only robots with a LED.",
+        "nl": "Alleen robots met een LED."
+      },
+      "args": [
+        {
+          "name": "state",
+          "type": "dropdown",
+          "title": {
+            "en": "State",
+            "nl": "Stand"
+          },
+          "values": [
+            {
+              "id": "on",
+              "label": {
+                "en": "on",
+                "nl": "aan"
+              }
+            },
+            {
+              "id": "off",
+              "label": {
+                "en": "off",
+                "nl": "uit"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "set_led_mode",
+      "title": {
+        "en": "Set LED mode",
+        "nl": "LED-modus instellen"
+      },
+      "titleFormatted": {
+        "en": "Set LED mode to [[mode]]",
+        "nl": "Zet LED-modus op [[mode]]"
+      },
+      "hint": {
+        "en": "Only robots with a LED.",
+        "nl": "Alleen robots met een LED."
+      },
+      "args": [
+        {
+          "name": "mode",
+          "type": "dropdown",
+          "title": {
+            "en": "Mode",
+            "nl": "Modus"
+          },
+          "values": [
+            {
+              "id": "1",
+              "label": {
+                "en": "blinking",
+                "nl": "knipperen"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "always on",
+                "nl": "altijd aan"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "disco",
+                "nl": "disco"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "set_led_intensity",
+      "title": {
+        "en": "Set LED brightness",
+        "nl": "LED-helderheid instellen"
+      },
+      "titleFormatted": {
+        "en": "Set LED brightness to [[intensity]]",
+        "nl": "Zet LED-helderheid op [[intensity]]"
+      },
+      "hint": {
+        "en": "Only robots with a LED.",
+        "nl": "Alleen robots met een LED."
+      },
+      "args": [
+        {
+          "name": "intensity",
+          "type": "range",
+          "title": {
+            "en": "Brightness",
+            "nl": "Helderheid"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "labelMultiplier": 100,
+          "labelDecimals": 0,
+          "label": "%"
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "title": {
+        "en": "Drive the robot manually",
+        "nl": "Robot handmatig besturen"
+      },
+      "titleFormatted": {
+        "en": "Drive [[direction]]",
+        "nl": "Rijd [[direction]]"
+      },
+      "hint": {
+        "en": "Manual control (joystick). Use stop or exit manual control afterwards.",
+        "nl": "Handmatige besturing (joystick). Gebruik daarna stop of handmatige besturing beëindigen."
+      },
+      "args": [
+        {
+          "name": "direction",
+          "type": "dropdown",
+          "title": {
+            "en": "Direction",
+            "nl": "Richting"
+          },
+          "values": [
+            {
+              "id": "forward",
+              "label": {
+                "en": "forward",
+                "nl": "vooruit"
+              }
+            },
+            {
+              "id": "backward",
+              "label": {
+                "en": "backward",
+                "nl": "achteruit"
+              }
+            },
+            {
+              "id": "left",
+              "label": {
+                "en": "left",
+                "nl": "naar links"
+              }
+            },
+            {
+              "id": "right",
+              "label": {
+                "en": "right",
+                "nl": "naar rechts"
+              }
+            },
+            {
+              "id": "stop",
+              "label": {
+                "en": "stop",
+                "nl": "stop"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exit_manual",
+      "title": {
+        "en": "Exit manual control",
+        "nl": "Handmatige besturing beëindigen"
+      }
+    },
+    {
+      "id": "refresh_temperature",
+      "title": {
+        "en": "Measure water temperature",
+        "nl": "Watertemperatuur meten"
+      },
+      "hint": {
+        "en": "Only robots with a temperature sensor (e.g. M700).",
+        "nl": "Alleen robots met een temperatuursensor (bijv. M700)."
+      }
+    },
+    {
+      "id": "refresh_status",
+      "title": {
+        "en": "Refresh status",
+        "nl": "Status verversen"
+      }
+    }
+  ]
+}

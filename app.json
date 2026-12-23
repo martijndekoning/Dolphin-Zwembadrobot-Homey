@@ -1,0 +1,1779 @@
+{
+  "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
+  "id": "com.github.martijndekoning.dolphin",
+  "version": "0.2.0",
+  "compatibility": ">=12.0.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Dolphin Pool Robot",
+    "nl": "Dolphin Zwembadrobot"
+  },
+  "description": {
+    "en": "Control your WiFi Dolphin pool robot (unofficial)",
+    "nl": "Bedien je wifi Dolphin zwembadrobot (onofficieel)"
+  },
+  "category": [
+    "appliances"
+  ],
+  "permissions": [],
+  "brandColor": "#0077B6",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Martijn de Koning"
+  },
+  "source": "https://github.com/martijndekoning/Dolphin-Zwembadrobot-Homey",
+  "homepage": "https://github.com/martijndekoning/Dolphin-Zwembadrobot-Homey",
+  "support": "https://github.com/martijndekoning/Dolphin-Zwembadrobot-Homey/issues",
+  "bugs": {
+    "url": "https://github.com/martijndekoning/Dolphin-Zwembadrobot-Homey/issues"
+  },
+  "tags": {
+    "en": [
+      "dolphin",
+      "maytronics",
+      "pool",
+      "robot",
+      "pool cleaner"
+    ],
+    "nl": [
+      "dolphin",
+      "maytronics",
+      "zwembad",
+      "robot",
+      "zwembadrobot"
+    ]
+  },
+  "flow": {
+    "triggers": [
+      {
+        "id": "cleaning_started",
+        "title": {
+          "en": "Cleaning started",
+          "nl": "Schoonmaak is gestart"
+        },
+        "tokens": [
+          {
+            "name": "mode",
+            "type": "string",
+            "title": {
+              "en": "Mode",
+              "nl": "Modus"
+            },
+            "example": "Normaal"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      },
+      {
+        "id": "cleaning_finished",
+        "title": {
+          "en": "Cleaning finished",
+          "nl": "Schoonmaak is klaar"
+        },
+        "tokens": [
+          {
+            "name": "minutes",
+            "type": "number",
+            "title": {
+              "en": "Minutes cleaned",
+              "nl": "Minuten schoongemaakt"
+            },
+            "example": 150
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      },
+      {
+        "id": "error_occurred",
+        "title": {
+          "en": "An error occurred",
+          "nl": "Er is een fout opgetreden"
+        },
+        "tokens": [
+          {
+            "name": "source",
+            "type": "string",
+            "title": {
+              "en": "Source",
+              "nl": "Bron"
+            },
+            "example": "robot"
+          },
+          {
+            "name": "code",
+            "type": "number",
+            "title": {
+              "en": "Error code",
+              "nl": "Foutcode"
+            },
+            "example": 14
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "title": {
+              "en": "Description",
+              "nl": "Omschrijving"
+            },
+            "example": "Robot vast"
+          },
+          {
+            "name": "instructions",
+            "type": "string",
+            "title": {
+              "en": "What to do",
+              "nl": "Wat te doen"
+            },
+            "example": "1. Haal de stekker eruit..."
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      },
+      {
+        "id": "error_cleared",
+        "title": {
+          "en": "The error is resolved",
+          "nl": "De fout is opgelost"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      },
+      {
+        "id": "filter_full",
+        "title": {
+          "en": "Filter is (almost) full",
+          "nl": "Filter is (bijna) vol"
+        },
+        "tokens": [
+          {
+            "name": "percentage",
+            "type": "number",
+            "title": {
+              "en": "Fill level %",
+              "nl": "Vulling %"
+            },
+            "example": 80
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      },
+      {
+        "id": "power_supply_offline",
+        "title": {
+          "en": "Power supply went offline",
+          "nl": "Voeding is offline gegaan"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      },
+      {
+        "id": "power_supply_online",
+        "title": {
+          "en": "Power supply is back online",
+          "nl": "Voeding is weer online"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      },
+      {
+        "id": "temperature_reported",
+        "title": {
+          "en": "Water temperature reported",
+          "nl": "Watertemperatuur gemeld"
+        },
+        "hint": {
+          "en": "Only robots with a temperature sensor (e.g. M700).",
+          "nl": "Alleen robots met een temperatuursensor (bijv. M700)."
+        },
+        "tokens": [
+          {
+            "name": "temperature",
+            "type": "number",
+            "title": {
+              "en": "Temperature",
+              "nl": "Temperatuur"
+            },
+            "example": 26
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      },
+      {
+        "id": "login_expired",
+        "title": {
+          "en": "Login expired",
+          "nl": "Inlog is verlopen"
+        },
+        "hint": {
+          "en": "Repair the device and log in again with a new email code.",
+          "nl": "Herstel het apparaat en log opnieuw in met een nieuwe code per mail."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "is_cleaning",
+        "title": {
+          "en": "Is !{{|not}} cleaning",
+          "nl": "Is !{{|niet}} aan het schoonmaken"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      },
+      {
+        "id": "power_supply_online",
+        "title": {
+          "en": "Power supply is !{{|not}} online",
+          "nl": "Voeding is !{{|niet}} online"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      },
+      {
+        "id": "has_error",
+        "title": {
+          "en": "Has !{{an|no}} error",
+          "nl": "Heeft !{{een|geen}} fout"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      },
+      {
+        "id": "schedule_enabled",
+        "title": {
+          "en": "Schedule !{{is|is not}} on for a day",
+          "nl": "Schema !{{staat|staat niet}} aan voor een dag"
+        },
+        "titleFormatted": {
+          "en": "Schedule !{{is|is not}} on for [[day]]",
+          "nl": "Schema !{{staat|staat niet}} aan voor [[day]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          },
+          {
+            "name": "day",
+            "type": "dropdown",
+            "title": {
+              "en": "Day",
+              "nl": "Dag"
+            },
+            "values": [
+              {
+                "id": "monday",
+                "label": {
+                  "en": "Monday",
+                  "nl": "maandag"
+                }
+              },
+              {
+                "id": "tuesday",
+                "label": {
+                  "en": "Tuesday",
+                  "nl": "dinsdag"
+                }
+              },
+              {
+                "id": "wednesday",
+                "label": {
+                  "en": "Wednesday",
+                  "nl": "woensdag"
+                }
+              },
+              {
+                "id": "thursday",
+                "label": {
+                  "en": "Thursday",
+                  "nl": "donderdag"
+                }
+              },
+              {
+                "id": "friday",
+                "label": {
+                  "en": "Friday",
+                  "nl": "vrijdag"
+                }
+              },
+              {
+                "id": "saturday",
+                "label": {
+                  "en": "Saturday",
+                  "nl": "zaterdag"
+                }
+              },
+              {
+                "id": "sunday",
+                "label": {
+                  "en": "Sunday",
+                  "nl": "zondag"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mode_supported",
+        "title": {
+          "en": "Mode !{{is|is not}} supported",
+          "nl": "Modus !{{wordt|wordt niet}} ondersteund"
+        },
+        "titleFormatted": {
+          "en": "Mode [[mode]] !{{is|is not}} supported",
+          "nl": "Modus [[mode]] !{{wordt|wordt niet}} ondersteund"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          },
+          {
+            "name": "mode",
+            "type": "autocomplete",
+            "title": {
+              "en": "Mode",
+              "nl": "Modus"
+            },
+            "placeholder": {
+              "en": "Choose a mode",
+              "nl": "Kies een modus"
+            }
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "start_cleaning",
+        "title": {
+          "en": "Start cleaning",
+          "nl": "Start schoonmaak"
+        },
+        "titleFormatted": {
+          "en": "Start cleaning in [[mode]] mode for [[duration]] minutes",
+          "nl": "Start schoonmaak in modus [[mode]] voor [[duration]] minuten"
+        },
+        "hint": {
+          "en": "Duration 0 uses the duration from the settings, or the cycle time of the robot.",
+          "nl": "Bij duur 0 geldt de duur uit de instellingen, of de eigen cyclustijd van de robot."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          },
+          {
+            "name": "mode",
+            "type": "autocomplete",
+            "title": {
+              "en": "Mode",
+              "nl": "Modus"
+            },
+            "placeholder": {
+              "en": "Choose a mode",
+              "nl": "Kies een modus"
+            }
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "title": {
+              "en": "Minutes",
+              "nl": "Minuten"
+            },
+            "min": 0,
+            "max": 600,
+            "step": 5,
+            "placeholder": {
+              "en": "0 = default",
+              "nl": "0 = standaard"
+            }
+          }
+        ]
+      },
+      {
+        "id": "stop_cleaning",
+        "title": {
+          "en": "Stop cleaning",
+          "nl": "Stop schoonmaak"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      },
+      {
+        "id": "pickup",
+        "title": {
+          "en": "Bring robot to the pickup point",
+          "nl": "Robot naar ophaalpunt sturen"
+        },
+        "hint": {
+          "en": "Not every model supports this.",
+          "nl": "Niet elk model ondersteunt dit."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      },
+      {
+        "id": "set_cycle_time",
+        "title": {
+          "en": "Change duration of the current cycle",
+          "nl": "Duur van de huidige ronde wijzigen"
+        },
+        "titleFormatted": {
+          "en": "Set the current cycle to [[minutes]] minutes",
+          "nl": "Zet de huidige ronde op [[minutes]] minuten"
+        },
+        "hint": {
+          "en": "Only while the robot is cleaning or starting.",
+          "nl": "Alleen terwijl de robot schoonmaakt of opstart."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          },
+          {
+            "name": "minutes",
+            "type": "number",
+            "title": {
+              "en": "Minutes",
+              "nl": "Minuten"
+            },
+            "min": 5,
+            "max": 600,
+            "step": 5
+          }
+        ]
+      },
+      {
+        "id": "set_schedule",
+        "title": {
+          "en": "Schedule a day",
+          "nl": "Dag inplannen"
+        },
+        "titleFormatted": {
+          "en": "Schedule [[day]] at [[time]] in [[mode]] mode",
+          "nl": "Plan [[day]] om [[time]] in modus [[mode]]"
+        },
+        "hint": {
+          "en": "Time is the local time of the robot.",
+          "nl": "De tijd is de lokale tijd van de robot."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          },
+          {
+            "name": "day",
+            "type": "dropdown",
+            "title": {
+              "en": "Day",
+              "nl": "Dag"
+            },
+            "values": [
+              {
+                "id": "all",
+                "label": {
+                  "en": "every day",
+                  "nl": "elke dag"
+                }
+              },
+              {
+                "id": "monday",
+                "label": {
+                  "en": "Monday",
+                  "nl": "maandag"
+                }
+              },
+              {
+                "id": "tuesday",
+                "label": {
+                  "en": "Tuesday",
+                  "nl": "dinsdag"
+                }
+              },
+              {
+                "id": "wednesday",
+                "label": {
+                  "en": "Wednesday",
+                  "nl": "woensdag"
+                }
+              },
+              {
+                "id": "thursday",
+                "label": {
+                  "en": "Thursday",
+                  "nl": "donderdag"
+                }
+              },
+              {
+                "id": "friday",
+                "label": {
+                  "en": "Friday",
+                  "nl": "vrijdag"
+                }
+              },
+              {
+                "id": "saturday",
+                "label": {
+                  "en": "Saturday",
+                  "nl": "zaterdag"
+                }
+              },
+              {
+                "id": "sunday",
+                "label": {
+                  "en": "Sunday",
+                  "nl": "zondag"
+                }
+              }
+            ]
+          },
+          {
+            "name": "time",
+            "type": "time",
+            "title": {
+              "en": "Time",
+              "nl": "Tijd"
+            }
+          },
+          {
+            "name": "mode",
+            "type": "autocomplete",
+            "title": {
+              "en": "Mode",
+              "nl": "Modus"
+            },
+            "placeholder": {
+              "en": "Choose a mode",
+              "nl": "Kies een modus"
+            }
+          }
+        ]
+      },
+      {
+        "id": "disable_schedule",
+        "title": {
+          "en": "Turn off the schedule for a day",
+          "nl": "Schema uitzetten voor een dag"
+        },
+        "titleFormatted": {
+          "en": "Turn off the schedule for [[day]]",
+          "nl": "Zet het schema uit voor [[day]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          },
+          {
+            "name": "day",
+            "type": "dropdown",
+            "title": {
+              "en": "Day",
+              "nl": "Dag"
+            },
+            "values": [
+              {
+                "id": "all",
+                "label": {
+                  "en": "every day",
+                  "nl": "elke dag"
+                }
+              },
+              {
+                "id": "monday",
+                "label": {
+                  "en": "Monday",
+                  "nl": "maandag"
+                }
+              },
+              {
+                "id": "tuesday",
+                "label": {
+                  "en": "Tuesday",
+                  "nl": "dinsdag"
+                }
+              },
+              {
+                "id": "wednesday",
+                "label": {
+                  "en": "Wednesday",
+                  "nl": "woensdag"
+                }
+              },
+              {
+                "id": "thursday",
+                "label": {
+                  "en": "Thursday",
+                  "nl": "donderdag"
+                }
+              },
+              {
+                "id": "friday",
+                "label": {
+                  "en": "Friday",
+                  "nl": "vrijdag"
+                }
+              },
+              {
+                "id": "saturday",
+                "label": {
+                  "en": "Saturday",
+                  "nl": "zaterdag"
+                }
+              },
+              {
+                "id": "sunday",
+                "label": {
+                  "en": "Sunday",
+                  "nl": "zondag"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "set_delay",
+        "title": {
+          "en": "Delayed start",
+          "nl": "Uitgestelde start"
+        },
+        "titleFormatted": {
+          "en": "Start at [[time]] in [[mode]] mode (delayed start)",
+          "nl": "Start om [[time]] in modus [[mode]] (uitgestelde start)"
+        },
+        "hint": {
+          "en": "Not every model supports this.",
+          "nl": "Niet elk model ondersteunt dit."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          },
+          {
+            "name": "time",
+            "type": "time",
+            "title": {
+              "en": "Time",
+              "nl": "Tijd"
+            }
+          },
+          {
+            "name": "mode",
+            "type": "autocomplete",
+            "title": {
+              "en": "Mode",
+              "nl": "Modus"
+            },
+            "placeholder": {
+              "en": "Choose a mode",
+              "nl": "Kies een modus"
+            }
+          }
+        ]
+      },
+      {
+        "id": "cancel_delay",
+        "title": {
+          "en": "Cancel delayed start",
+          "nl": "Uitgestelde start annuleren"
+        },
+        "hint": {
+          "en": "Not every model supports this.",
+          "nl": "Niet elk model ondersteunt dit."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      },
+      {
+        "id": "reset_filter",
+        "title": {
+          "en": "Reset filter indicator",
+          "nl": "Filterindicator resetten"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      },
+      {
+        "id": "set_led",
+        "title": {
+          "en": "Turn LED on or off",
+          "nl": "LED aan- of uitzetten"
+        },
+        "titleFormatted": {
+          "en": "Turn LED [[state]]",
+          "nl": "Zet LED [[state]]"
+        },
+        "hint": {
+          "en": "Only robots with a LED.",
+          "nl": "Alleen robots met een LED."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          },
+          {
+            "name": "state",
+            "type": "dropdown",
+            "title": {
+              "en": "State",
+              "nl": "Stand"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "on",
+                  "nl": "aan"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "off",
+                  "nl": "uit"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "set_led_mode",
+        "title": {
+          "en": "Set LED mode",
+          "nl": "LED-modus instellen"
+        },
+        "titleFormatted": {
+          "en": "Set LED mode to [[mode]]",
+          "nl": "Zet LED-modus op [[mode]]"
+        },
+        "hint": {
+          "en": "Only robots with a LED.",
+          "nl": "Alleen robots met een LED."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          },
+          {
+            "name": "mode",
+            "type": "dropdown",
+            "title": {
+              "en": "Mode",
+              "nl": "Modus"
+            },
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "blinking",
+                  "nl": "knipperen"
+                }
+              },
+              {
+                "id": "2",
+                "label": {
+                  "en": "always on",
+                  "nl": "altijd aan"
+                }
+              },
+              {
+                "id": "3",
+                "label": {
+                  "en": "disco",
+                  "nl": "disco"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "set_led_intensity",
+        "title": {
+          "en": "Set LED brightness",
+          "nl": "LED-helderheid instellen"
+        },
+        "titleFormatted": {
+          "en": "Set LED brightness to [[intensity]]",
+          "nl": "Zet LED-helderheid op [[intensity]]"
+        },
+        "hint": {
+          "en": "Only robots with a LED.",
+          "nl": "Alleen robots met een LED."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          },
+          {
+            "name": "intensity",
+            "type": "range",
+            "title": {
+              "en": "Brightness",
+              "nl": "Helderheid"
+            },
+            "min": 0,
+            "max": 1,
+            "step": 0.05,
+            "labelMultiplier": 100,
+            "labelDecimals": 0,
+            "label": "%"
+          }
+        ]
+      },
+      {
+        "id": "drive",
+        "title": {
+          "en": "Drive the robot manually",
+          "nl": "Robot handmatig besturen"
+        },
+        "titleFormatted": {
+          "en": "Drive [[direction]]",
+          "nl": "Rijd [[direction]]"
+        },
+        "hint": {
+          "en": "Manual control (joystick). Use stop or exit manual control afterwards.",
+          "nl": "Handmatige besturing (joystick). Gebruik daarna stop of handmatige besturing beëindigen."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          },
+          {
+            "name": "direction",
+            "type": "dropdown",
+            "title": {
+              "en": "Direction",
+              "nl": "Richting"
+            },
+            "values": [
+              {
+                "id": "forward",
+                "label": {
+                  "en": "forward",
+                  "nl": "vooruit"
+                }
+              },
+              {
+                "id": "backward",
+                "label": {
+                  "en": "backward",
+                  "nl": "achteruit"
+                }
+              },
+              {
+                "id": "left",
+                "label": {
+                  "en": "left",
+                  "nl": "naar links"
+                }
+              },
+              {
+                "id": "right",
+                "label": {
+                  "en": "right",
+                  "nl": "naar rechts"
+                }
+              },
+              {
+                "id": "stop",
+                "label": {
+                  "en": "stop",
+                  "nl": "stop"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "exit_manual",
+        "title": {
+          "en": "Exit manual control",
+          "nl": "Handmatige besturing beëindigen"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      },
+      {
+        "id": "refresh_temperature",
+        "title": {
+          "en": "Measure water temperature",
+          "nl": "Watertemperatuur meten"
+        },
+        "hint": {
+          "en": "Only robots with a temperature sensor (e.g. M700).",
+          "nl": "Alleen robots met een temperatuursensor (bijv. M700)."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      },
+      {
+        "id": "refresh_status",
+        "title": {
+          "en": "Refresh status",
+          "nl": "Status verversen"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=dolphin"
+          }
+        ]
+      }
+    ]
+  },
+  "drivers": [
+    {
+      "name": {
+        "en": "Dolphin robot",
+        "nl": "Dolphin-robot"
+      },
+      "class": "vacuumcleaner",
+      "capabilities": [
+        "onoff",
+        "dolphin_status",
+        "dolphin_clean_mode",
+        "dolphin_time_left",
+        "dolphin_next_cycle",
+        "dolphin_filter",
+        "alarm_generic",
+        "dolphin_error",
+        "dolphin_offline",
+        "dolphin_rssi",
+        "dolphin_cycle_count"
+      ],
+      "capabilitiesOptions": {
+        "onoff": {
+          "title": {
+            "en": "Cleaning",
+            "nl": "Schoonmaken"
+          }
+        },
+        "alarm_generic": {
+          "title": {
+            "en": "Error",
+            "nl": "Fout"
+          }
+        }
+      },
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "cloud"
+      ],
+      "images": {
+        "small": "/drivers/dolphin/assets/images/small.png",
+        "large": "/drivers/dolphin/assets/images/large.png",
+        "xlarge": "/drivers/dolphin/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "login"
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "login"
+        }
+      ],
+      "id": "dolphin",
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Cleaning",
+            "nl": "Schoonmaken"
+          },
+          "children": [
+            {
+              "id": "default_mode",
+              "type": "dropdown",
+              "label": {
+                "en": "Mode when turned on",
+                "nl": "Modus bij aanzetten"
+              },
+              "hint": {
+                "en": "Clean mode used when you turn the robot on from the device tile.",
+                "nl": "Schoonmaakmodus als je de robot aanzet vanaf de tegel."
+              },
+              "value": "all",
+              "values": [
+                {
+                  "id": "all",
+                  "label": {
+                    "en": "Regular",
+                    "nl": "Normaal"
+                  }
+                },
+                {
+                  "id": "short",
+                  "label": {
+                    "en": "Fast",
+                    "nl": "Snel"
+                  }
+                },
+                {
+                  "id": "floor",
+                  "label": {
+                    "en": "Floor only",
+                    "nl": "Alleen vloer"
+                  }
+                },
+                {
+                  "id": "water",
+                  "label": {
+                    "en": "Water line",
+                    "nl": "Waterlijn"
+                  }
+                },
+                {
+                  "id": "ultra",
+                  "label": {
+                    "en": "Ultra clean",
+                    "nl": "Ultra schoon"
+                  }
+                },
+                {
+                  "id": "stairs",
+                  "label": {
+                    "en": "Full coverage",
+                    "nl": "Volledige dekking"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "duration_all",
+              "type": "number",
+              "label": {
+                "en": "Duration Regular (min)",
+                "nl": "Duur Normaal (min)"
+              },
+              "hint": {
+                "en": "0 = the robot keeps its own cycle time for this mode.",
+                "nl": "0 = de robot houdt zijn eigen cyclustijd voor deze modus."
+              },
+              "value": 0,
+              "min": 0,
+              "max": 600,
+              "step": 5
+            },
+            {
+              "id": "duration_short",
+              "type": "number",
+              "label": {
+                "en": "Duration Fast (min)",
+                "nl": "Duur Snel (min)"
+              },
+              "hint": {
+                "en": "0 = the robot keeps its own cycle time for this mode.",
+                "nl": "0 = de robot houdt zijn eigen cyclustijd voor deze modus."
+              },
+              "value": 0,
+              "min": 0,
+              "max": 600,
+              "step": 5
+            },
+            {
+              "id": "duration_floor",
+              "type": "number",
+              "label": {
+                "en": "Duration Floor only (min)",
+                "nl": "Duur Alleen vloer (min)"
+              },
+              "hint": {
+                "en": "0 = the robot keeps its own cycle time for this mode.",
+                "nl": "0 = de robot houdt zijn eigen cyclustijd voor deze modus."
+              },
+              "value": 0,
+              "min": 0,
+              "max": 600,
+              "step": 5
+            },
+            {
+              "id": "duration_water",
+              "type": "number",
+              "label": {
+                "en": "Duration Water line (min)",
+                "nl": "Duur Waterlijn (min)"
+              },
+              "hint": {
+                "en": "0 = the robot keeps its own cycle time for this mode.",
+                "nl": "0 = de robot houdt zijn eigen cyclustijd voor deze modus."
+              },
+              "value": 0,
+              "min": 0,
+              "max": 600,
+              "step": 5
+            },
+            {
+              "id": "duration_ultra",
+              "type": "number",
+              "label": {
+                "en": "Duration Ultra clean (min)",
+                "nl": "Duur Ultra schoon (min)"
+              },
+              "hint": {
+                "en": "0 = the robot keeps its own cycle time for this mode.",
+                "nl": "0 = de robot houdt zijn eigen cyclustijd voor deze modus."
+              },
+              "value": 0,
+              "min": 0,
+              "max": 600,
+              "step": 5
+            },
+            {
+              "id": "duration_stairs",
+              "type": "number",
+              "label": {
+                "en": "Duration Full coverage (min)",
+                "nl": "Duur Volledige dekking (min)"
+              },
+              "hint": {
+                "en": "0 = the robot keeps its own cycle time for this mode.",
+                "nl": "0 = de robot houdt zijn eigen cyclustijd voor deze modus."
+              },
+              "value": 0,
+              "min": 0,
+              "max": 600,
+              "step": 5
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Robot",
+            "nl": "Robot"
+          },
+          "children": [
+            {
+              "id": "product",
+              "type": "label",
+              "label": {
+                "en": "Model",
+                "nl": "Model"
+              },
+              "value": ""
+            },
+            {
+              "id": "robot_type",
+              "type": "label",
+              "label": {
+                "en": "Robot type",
+                "nl": "Robottype"
+              },
+              "value": ""
+            },
+            {
+              "id": "fw_robot",
+              "type": "label",
+              "label": {
+                "en": "Robot firmware",
+                "nl": "Firmware robot"
+              },
+              "value": ""
+            },
+            {
+              "id": "fw_pws",
+              "type": "label",
+              "label": {
+                "en": "Power supply firmware",
+                "nl": "Firmware voeding"
+              },
+              "value": ""
+            },
+            {
+              "id": "wifi_name",
+              "type": "label",
+              "label": {
+                "en": "WiFi network",
+                "nl": "Wifinetwerk"
+              },
+              "value": ""
+            },
+            {
+              "id": "modes_supported",
+              "type": "label",
+              "label": {
+                "en": "Supported modes",
+                "nl": "Ondersteunde modi"
+              },
+              "value": ""
+            },
+            {
+              "id": "schedule_summary",
+              "type": "label",
+              "label": {
+                "en": "Weekly schedule",
+                "nl": "Weekschema"
+              },
+              "value": ""
+            },
+            {
+              "id": "email",
+              "type": "label",
+              "label": {
+                "en": "Account",
+                "nl": "Account"
+              },
+              "value": ""
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Notifications",
+            "nl": "Meldingen"
+          },
+          "children": [
+            {
+              "id": "timeline",
+              "type": "dropdown",
+              "label": {
+                "en": "Timeline notifications",
+                "nl": "Meldingen op de tijdlijn"
+              },
+              "hint": {
+                "en": "A notification on the Homey timeline per cleaning cycle, with start and end time, duration, mode and any errors.",
+                "nl": "Een melding op de Homey-tijdlijn per schoonmaakronde, met begin- en eindtijd, duur, modus en eventuele fouten."
+              },
+              "value": "end",
+              "values": [
+                {
+                  "id": "off",
+                  "label": {
+                    "en": "Off",
+                    "nl": "Uit"
+                  }
+                },
+                {
+                  "id": "end",
+                  "label": {
+                    "en": "When a cycle ends",
+                    "nl": "Als een ronde klaar is"
+                  }
+                },
+                {
+                  "id": "both",
+                  "label": {
+                    "en": "When a cycle starts and ends",
+                    "nl": "Bij start en einde van een ronde"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "timeline_errors",
+              "type": "checkbox",
+              "label": {
+                "en": "Notify errors right away",
+                "nl": "Fouten direct melden"
+              },
+              "hint": {
+                "en": "Also put each error on the timeline the moment it occurs.",
+                "nl": "Zet elke fout ook meteen op de tijdlijn zodra hij optreedt."
+              },
+              "value": true
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Advanced",
+            "nl": "Geavanceerd"
+          },
+          "children": [
+            {
+              "id": "debug_logging",
+              "type": "checkbox",
+              "label": {
+                "en": "Detailed logging",
+                "nl": "Uitgebreide logging"
+              },
+              "hint": {
+                "en": "Logs every message from the robot. Useful to add support for other models.",
+                "nl": "Logt elk bericht van de robot. Handig om andere modellen te ondersteunen."
+              },
+              "value": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "capabilities": {
+    "dolphin_clean_mode": {
+      "type": "enum",
+      "title": {
+        "en": "Clean mode",
+        "nl": "Schoonmaakmodus"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/icon.svg",
+      "values": [
+        {
+          "id": "all",
+          "title": {
+            "en": "Regular",
+            "nl": "Normaal"
+          }
+        },
+        {
+          "id": "short",
+          "title": {
+            "en": "Fast",
+            "nl": "Snel"
+          }
+        },
+        {
+          "id": "floor",
+          "title": {
+            "en": "Floor only",
+            "nl": "Alleen vloer"
+          }
+        },
+        {
+          "id": "water",
+          "title": {
+            "en": "Water line",
+            "nl": "Waterlijn"
+          }
+        },
+        {
+          "id": "ultra",
+          "title": {
+            "en": "Ultra clean",
+            "nl": "Ultra schoon"
+          }
+        },
+        {
+          "id": "stairs",
+          "title": {
+            "en": "Full coverage",
+            "nl": "Volledige dekking"
+          }
+        },
+        {
+          "id": "pickup",
+          "title": {
+            "en": "Pickup",
+            "nl": "Ophalen"
+          }
+        },
+        {
+          "id": "cove",
+          "title": {
+            "en": "Cove",
+            "nl": "Hoeken"
+          }
+        },
+        {
+          "id": "spot",
+          "title": {
+            "en": "Spot",
+            "nl": "Spot"
+          }
+        },
+        {
+          "id": "wall",
+          "title": {
+            "en": "Walls",
+            "nl": "Wanden"
+          }
+        },
+        {
+          "id": "tictac",
+          "title": {
+            "en": "Tic tac",
+            "nl": "Tic tac"
+          }
+        },
+        {
+          "id": "custom",
+          "title": {
+            "en": "Custom",
+            "nl": "Aangepast"
+          }
+        }
+      ]
+    },
+    "dolphin_cycle_count": {
+      "type": "number",
+      "title": {
+        "en": "Cycles",
+        "nl": "Aantal rondes"
+      },
+      "getable": true,
+      "setable": false,
+      "decimals": 0,
+      "uiComponent": "sensor",
+      "icon": "/assets/icon.svg",
+      "insights": true
+    },
+    "dolphin_error": {
+      "type": "string",
+      "title": {
+        "en": "Error",
+        "nl": "Foutmelding"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/icon.svg"
+    },
+    "dolphin_filter": {
+      "type": "enum",
+      "title": {
+        "en": "Filter",
+        "nl": "Filter"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/icon.svg",
+      "values": [
+        {
+          "id": "unknown",
+          "title": {
+            "en": "Unknown",
+            "nl": "Onbekend"
+          }
+        },
+        {
+          "id": "empty",
+          "title": {
+            "en": "Empty",
+            "nl": "Leeg"
+          }
+        },
+        {
+          "id": "partially_full",
+          "title": {
+            "en": "Partially full",
+            "nl": "Deels vol"
+          }
+        },
+        {
+          "id": "getting_full",
+          "title": {
+            "en": "Getting full",
+            "nl": "Raakt vol"
+          }
+        },
+        {
+          "id": "almost_full",
+          "title": {
+            "en": "Almost full",
+            "nl": "Bijna vol"
+          }
+        },
+        {
+          "id": "full",
+          "title": {
+            "en": "Full",
+            "nl": "Vol"
+          }
+        },
+        {
+          "id": "fault",
+          "title": {
+            "en": "Fault",
+            "nl": "Storing"
+          }
+        },
+        {
+          "id": "not_available",
+          "title": {
+            "en": "Not available",
+            "nl": "Niet beschikbaar"
+          }
+        }
+      ]
+    },
+    "dolphin_led": {
+      "type": "boolean",
+      "title": {
+        "en": "LED",
+        "nl": "LED"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "icon": "/assets/icon.svg"
+    },
+    "dolphin_next_cycle": {
+      "type": "string",
+      "title": {
+        "en": "Next cycle",
+        "nl": "Volgende ronde"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/icon.svg"
+    },
+    "dolphin_offline": {
+      "type": "boolean",
+      "title": {
+        "en": "Power supply offline",
+        "nl": "Voeding offline"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/icon.svg",
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Power supply went offline",
+        "nl": "Voeding offline"
+      },
+      "insightsTitleFalse": {
+        "en": "Power supply back online",
+        "nl": "Voeding weer online"
+      }
+    },
+    "dolphin_rssi": {
+      "type": "number",
+      "title": {
+        "en": "WiFi signal",
+        "nl": "Wifi-signaal"
+      },
+      "getable": true,
+      "setable": false,
+      "units": {
+        "en": "dBm",
+        "nl": "dBm"
+      },
+      "decimals": 0,
+      "uiComponent": "sensor",
+      "icon": "/assets/icon.svg",
+      "insights": true
+    },
+    "dolphin_status": {
+      "type": "enum",
+      "title": {
+        "en": "Status",
+        "nl": "Status"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/icon.svg",
+      "values": [
+        {
+          "id": "off",
+          "title": {
+            "en": "Off",
+            "nl": "Uit"
+          }
+        },
+        {
+          "id": "init",
+          "title": {
+            "en": "Starting",
+            "nl": "Opstarten"
+          }
+        },
+        {
+          "id": "cleaning",
+          "title": {
+            "en": "Cleaning",
+            "nl": "Schoonmaken"
+          }
+        },
+        {
+          "id": "programming",
+          "title": {
+            "en": "Programming",
+            "nl": "Programmeren"
+          }
+        },
+        {
+          "id": "holddelay",
+          "title": {
+            "en": "Delayed start",
+            "nl": "Uitgestelde start"
+          }
+        },
+        {
+          "id": "holdweekly",
+          "title": {
+            "en": "Weekly schedule",
+            "nl": "Weekschema"
+          }
+        },
+        {
+          "id": "error",
+          "title": {
+            "en": "Error",
+            "nl": "Fout"
+          }
+        }
+      ]
+    },
+    "dolphin_time_left": {
+      "type": "number",
+      "title": {
+        "en": "Time left",
+        "nl": "Resterende tijd"
+      },
+      "getable": true,
+      "setable": false,
+      "units": {
+        "en": "min",
+        "nl": "min"
+      },
+      "decimals": 0,
+      "min": 0,
+      "uiComponent": "sensor",
+      "icon": "/assets/icon.svg",
+      "insights": true
+    }
+  }
+}

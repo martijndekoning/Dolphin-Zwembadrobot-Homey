@@ -1,0 +1,17 @@
+{
+  "type": "enum",
+  "title": { "en": "Status", "nl": "Status" },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/icon.svg",
+  "values": [
+    { "id": "off", "title": { "en": "Off", "nl": "Uit" } },
+    { "id": "init", "title": { "en": "Starting", "nl": "Opstarten" } },
+    { "id": "cleaning", "title": { "en": "Cleaning", "nl": "Schoonmaken" } },
+    { "id": "programming", "title": { "en": "Programming", "nl": "Programmeren" } },
+    { "id": "holddelay", "title": { "en": "Delayed start", "nl": "Uitgestelde start" } },
+    { "id": "holdweekly", "title": { "en": "Weekly schedule", "nl": "Weekschema" } },
+    { "id": "error", "title": { "en": "Error", "nl": "Fout" } }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "0.1.0": { "en": "First version: login with email code, status and basic Flow cards.", "nl": "Eerste versie: inloggen met code per mail, status en basis Flow-kaarten." },
+  "0.2.0": { "en": "Schedule, delayed start, manual driving, temperature, LED, error explanations, connection status, statistics, timeline notifications, supported modes per model.", "nl": "Weekschema, uitgestelde start, handmatig rijden, temperatuur, LED, foutuitleg, verbindingsstatus, statistieken, tijdlijnmeldingen, ondersteunde modi per model." }
+}

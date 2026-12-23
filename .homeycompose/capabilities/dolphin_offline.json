@@ -1,0 +1,20 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Power supply offline",
+    "nl": "Voeding offline"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/icon.svg",
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Power supply went offline",
+    "nl": "Voeding offline"
+  },
+  "insightsTitleFalse": {
+    "en": "Power supply back online",
+    "nl": "Voeding weer online"
+  }
+}
