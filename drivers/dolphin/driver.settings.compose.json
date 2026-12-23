@@ -164,6 +164,773 @@
   {
     "type": "group",
     "label": {
+      "en": "Homey schedule",
+      "nl": "Homey-schema"
+    },
+    "children": [
+      {
+        "id": "hs_info",
+        "type": "label",
+        "label": {
+          "en": "How it works",
+          "nl": "Zo werkt het"
+        },
+        "value": "",
+        "hint": {
+          "en": "Homey starts the robot at the times below, separate from the robot's own schedule. Choose a mode and duration per day. A day is skipped when the robot is already cleaning.",
+          "nl": "Homey start de robot op de tijden hieronder, los van het eigen schema van de robot. Kies per dag een modus en duur. Maakt de robot al schoon, dan wordt die keer overgeslagen."
+        }
+      },
+      {
+        "id": "hs_paused",
+        "type": "checkbox",
+        "label": {
+          "en": "Pause the Homey schedule",
+          "nl": "Homey-schema pauzeren"
+        },
+        "hint": {
+          "en": "For example during holidays or in winter. Also possible from a Flow.",
+          "nl": "Bijvoorbeeld tijdens vakantie of in de winter. Kan ook vanuit een Flow."
+        },
+        "value": false
+      },
+      {
+        "id": "hs_alert_minutes",
+        "type": "number",
+        "label": {
+          "en": "Not started alert after (min)",
+          "nl": "Melding niet gestart na (min)"
+        },
+        "hint": {
+          "en": "The Flow trigger \"Scheduled cycle did not start\" fires when the robot is not cleaning this many minutes after a planned start. 0 = off.",
+          "nl": "De trigger \"Geplande ronde is niet gestart\" gaat af als de robot zoveel minuten na een geplande start niet schoonmaakt. 0 = uit."
+        },
+        "value": 10,
+        "min": 0,
+        "max": 120,
+        "step": 5
+      },
+      {
+        "id": "hs_summary",
+        "type": "label",
+        "label": {
+          "en": "Planned",
+          "nl": "Gepland"
+        },
+        "value": ""
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Homey schedule: Monday",
+      "nl": "Homey-schema: maandag"
+    },
+    "children": [
+      {
+        "id": "hs_monday_on",
+        "type": "checkbox",
+        "label": {
+          "en": "Clean on Monday",
+          "nl": "Schoonmaken op maandag"
+        },
+        "value": false
+      },
+      {
+        "id": "hs_monday_time",
+        "type": "text",
+        "label": {
+          "en": "Time (HH:mm)",
+          "nl": "Tijd (UU:mm)"
+        },
+        "value": "00:01",
+        "pattern": "^([01]?\\d|2[0-3])[:.][0-5]\\d$",
+        "hint": {
+          "en": "Homey's time zone.",
+          "nl": "Tijdzone van je Homey."
+        }
+      },
+      {
+        "id": "hs_monday_mode",
+        "type": "dropdown",
+        "label": {
+          "en": "Mode",
+          "nl": "Modus"
+        },
+        "value": "all",
+        "values": [
+          {
+            "id": "all",
+            "label": {
+              "en": "Regular",
+              "nl": "Normaal"
+            }
+          },
+          {
+            "id": "short",
+            "label": {
+              "en": "Fast",
+              "nl": "Snel"
+            }
+          },
+          {
+            "id": "floor",
+            "label": {
+              "en": "Floor only",
+              "nl": "Alleen vloer"
+            }
+          },
+          {
+            "id": "water",
+            "label": {
+              "en": "Water line",
+              "nl": "Waterlijn"
+            }
+          },
+          {
+            "id": "ultra",
+            "label": {
+              "en": "Ultra clean",
+              "nl": "Ultra schoon"
+            }
+          },
+          {
+            "id": "stairs",
+            "label": {
+              "en": "Full coverage",
+              "nl": "Volledige dekking"
+            }
+          }
+        ]
+      },
+      {
+        "id": "hs_monday_duration",
+        "type": "number",
+        "label": {
+          "en": "Duration (min)",
+          "nl": "Duur (min)"
+        },
+        "hint": {
+          "en": "0 = the duration of the mode from the Cleaning settings.",
+          "nl": "0 = de duur van de modus uit de instellingen bij Schoonmaken."
+        },
+        "value": 0,
+        "min": 0,
+        "max": 600,
+        "step": 5
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Homey schedule: Tuesday",
+      "nl": "Homey-schema: dinsdag"
+    },
+    "children": [
+      {
+        "id": "hs_tuesday_on",
+        "type": "checkbox",
+        "label": {
+          "en": "Clean on Tuesday",
+          "nl": "Schoonmaken op dinsdag"
+        },
+        "value": false
+      },
+      {
+        "id": "hs_tuesday_time",
+        "type": "text",
+        "label": {
+          "en": "Time (HH:mm)",
+          "nl": "Tijd (UU:mm)"
+        },
+        "value": "00:01",
+        "pattern": "^([01]?\\d|2[0-3])[:.][0-5]\\d$",
+        "hint": {
+          "en": "Homey's time zone.",
+          "nl": "Tijdzone van je Homey."
+        }
+      },
+      {
+        "id": "hs_tuesday_mode",
+        "type": "dropdown",
+        "label": {
+          "en": "Mode",
+          "nl": "Modus"
+        },
+        "value": "all",
+        "values": [
+          {
+            "id": "all",
+            "label": {
+              "en": "Regular",
+              "nl": "Normaal"
+            }
+          },
+          {
+            "id": "short",
+            "label": {
+              "en": "Fast",
+              "nl": "Snel"
+            }
+          },
+          {
+            "id": "floor",
+            "label": {
+              "en": "Floor only",
+              "nl": "Alleen vloer"
+            }
+          },
+          {
+            "id": "water",
+            "label": {
+              "en": "Water line",
+              "nl": "Waterlijn"
+            }
+          },
+          {
+            "id": "ultra",
+            "label": {
+              "en": "Ultra clean",
+              "nl": "Ultra schoon"
+            }
+          },
+          {
+            "id": "stairs",
+            "label": {
+              "en": "Full coverage",
+              "nl": "Volledige dekking"
+            }
+          }
+        ]
+      },
+      {
+        "id": "hs_tuesday_duration",
+        "type": "number",
+        "label": {
+          "en": "Duration (min)",
+          "nl": "Duur (min)"
+        },
+        "hint": {
+          "en": "0 = the duration of the mode from the Cleaning settings.",
+          "nl": "0 = de duur van de modus uit de instellingen bij Schoonmaken."
+        },
+        "value": 0,
+        "min": 0,
+        "max": 600,
+        "step": 5
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Homey schedule: Wednesday",
+      "nl": "Homey-schema: woensdag"
+    },
+    "children": [
+      {
+        "id": "hs_wednesday_on",
+        "type": "checkbox",
+        "label": {
+          "en": "Clean on Wednesday",
+          "nl": "Schoonmaken op woensdag"
+        },
+        "value": false
+      },
+      {
+        "id": "hs_wednesday_time",
+        "type": "text",
+        "label": {
+          "en": "Time (HH:mm)",
+          "nl": "Tijd (UU:mm)"
+        },
+        "value": "00:01",
+        "pattern": "^([01]?\\d|2[0-3])[:.][0-5]\\d$",
+        "hint": {
+          "en": "Homey's time zone.",
+          "nl": "Tijdzone van je Homey."
+        }
+      },
+      {
+        "id": "hs_wednesday_mode",
+        "type": "dropdown",
+        "label": {
+          "en": "Mode",
+          "nl": "Modus"
+        },
+        "value": "all",
+        "values": [
+          {
+            "id": "all",
+            "label": {
+              "en": "Regular",
+              "nl": "Normaal"
+            }
+          },
+          {
+            "id": "short",
+            "label": {
+              "en": "Fast",
+              "nl": "Snel"
+            }
+          },
+          {
+            "id": "floor",
+            "label": {
+              "en": "Floor only",
+              "nl": "Alleen vloer"
+            }
+          },
+          {
+            "id": "water",
+            "label": {
+              "en": "Water line",
+              "nl": "Waterlijn"
+            }
+          },
+          {
+            "id": "ultra",
+            "label": {
+              "en": "Ultra clean",
+              "nl": "Ultra schoon"
+            }
+          },
+          {
+            "id": "stairs",
+            "label": {
+              "en": "Full coverage",
+              "nl": "Volledige dekking"
+            }
+          }
+        ]
+      },
+      {
+        "id": "hs_wednesday_duration",
+        "type": "number",
+        "label": {
+          "en": "Duration (min)",
+          "nl": "Duur (min)"
+        },
+        "hint": {
+          "en": "0 = the duration of the mode from the Cleaning settings.",
+          "nl": "0 = de duur van de modus uit de instellingen bij Schoonmaken."
+        },
+        "value": 0,
+        "min": 0,
+        "max": 600,
+        "step": 5
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Homey schedule: Thursday",
+      "nl": "Homey-schema: donderdag"
+    },
+    "children": [
+      {
+        "id": "hs_thursday_on",
+        "type": "checkbox",
+        "label": {
+          "en": "Clean on Thursday",
+          "nl": "Schoonmaken op donderdag"
+        },
+        "value": false
+      },
+      {
+        "id": "hs_thursday_time",
+        "type": "text",
+        "label": {
+          "en": "Time (HH:mm)",
+          "nl": "Tijd (UU:mm)"
+        },
+        "value": "00:01",
+        "pattern": "^([01]?\\d|2[0-3])[:.][0-5]\\d$",
+        "hint": {
+          "en": "Homey's time zone.",
+          "nl": "Tijdzone van je Homey."
+        }
+      },
+      {
+        "id": "hs_thursday_mode",
+        "type": "dropdown",
+        "label": {
+          "en": "Mode",
+          "nl": "Modus"
+        },
+        "value": "all",
+        "values": [
+          {
+            "id": "all",
+            "label": {
+              "en": "Regular",
+              "nl": "Normaal"
+            }
+          },
+          {
+            "id": "short",
+            "label": {
+              "en": "Fast",
+              "nl": "Snel"
+            }
+          },
+          {
+            "id": "floor",
+            "label": {
+              "en": "Floor only",
+              "nl": "Alleen vloer"
+            }
+          },
+          {
+            "id": "water",
+            "label": {
+              "en": "Water line",
+              "nl": "Waterlijn"
+            }
+          },
+          {
+            "id": "ultra",
+            "label": {
+              "en": "Ultra clean",
+              "nl": "Ultra schoon"
+            }
+          },
+          {
+            "id": "stairs",
+            "label": {
+              "en": "Full coverage",
+              "nl": "Volledige dekking"
+            }
+          }
+        ]
+      },
+      {
+        "id": "hs_thursday_duration",
+        "type": "number",
+        "label": {
+          "en": "Duration (min)",
+          "nl": "Duur (min)"
+        },
+        "hint": {
+          "en": "0 = the duration of the mode from the Cleaning settings.",
+          "nl": "0 = de duur van de modus uit de instellingen bij Schoonmaken."
+        },
+        "value": 0,
+        "min": 0,
+        "max": 600,
+        "step": 5
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Homey schedule: Friday",
+      "nl": "Homey-schema: vrijdag"
+    },
+    "children": [
+      {
+        "id": "hs_friday_on",
+        "type": "checkbox",
+        "label": {
+          "en": "Clean on Friday",
+          "nl": "Schoonmaken op vrijdag"
+        },
+        "value": false
+      },
+      {
+        "id": "hs_friday_time",
+        "type": "text",
+        "label": {
+          "en": "Time (HH:mm)",
+          "nl": "Tijd (UU:mm)"
+        },
+        "value": "00:01",
+        "pattern": "^([01]?\\d|2[0-3])[:.][0-5]\\d$",
+        "hint": {
+          "en": "Homey's time zone.",
+          "nl": "Tijdzone van je Homey."
+        }
+      },
+      {
+        "id": "hs_friday_mode",
+        "type": "dropdown",
+        "label": {
+          "en": "Mode",
+          "nl": "Modus"
+        },
+        "value": "all",
+        "values": [
+          {
+            "id": "all",
+            "label": {
+              "en": "Regular",
+              "nl": "Normaal"
+            }
+          },
+          {
+            "id": "short",
+            "label": {
+              "en": "Fast",
+              "nl": "Snel"
+            }
+          },
+          {
+            "id": "floor",
+            "label": {
+              "en": "Floor only",
+              "nl": "Alleen vloer"
+            }
+          },
+          {
+            "id": "water",
+            "label": {
+              "en": "Water line",
+              "nl": "Waterlijn"
+            }
+          },
+          {
+            "id": "ultra",
+            "label": {
+              "en": "Ultra clean",
+              "nl": "Ultra schoon"
+            }
+          },
+          {
+            "id": "stairs",
+            "label": {
+              "en": "Full coverage",
+              "nl": "Volledige dekking"
+            }
+          }
+        ]
+      },
+      {
+        "id": "hs_friday_duration",
+        "type": "number",
+        "label": {
+          "en": "Duration (min)",
+          "nl": "Duur (min)"
+        },
+        "hint": {
+          "en": "0 = the duration of the mode from the Cleaning settings.",
+          "nl": "0 = de duur van de modus uit de instellingen bij Schoonmaken."
+        },
+        "value": 0,
+        "min": 0,
+        "max": 600,
+        "step": 5
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Homey schedule: Saturday",
+      "nl": "Homey-schema: zaterdag"
+    },
+    "children": [
+      {
+        "id": "hs_saturday_on",
+        "type": "checkbox",
+        "label": {
+          "en": "Clean on Saturday",
+          "nl": "Schoonmaken op zaterdag"
+        },
+        "value": false
+      },
+      {
+        "id": "hs_saturday_time",
+        "type": "text",
+        "label": {
+          "en": "Time (HH:mm)",
+          "nl": "Tijd (UU:mm)"
+        },
+        "value": "00:01",
+        "pattern": "^([01]?\\d|2[0-3])[:.][0-5]\\d$",
+        "hint": {
+          "en": "Homey's time zone.",
+          "nl": "Tijdzone van je Homey."
+        }
+      },
+      {
+        "id": "hs_saturday_mode",
+        "type": "dropdown",
+        "label": {
+          "en": "Mode",
+          "nl": "Modus"
+        },
+        "value": "all",
+        "values": [
+          {
+            "id": "all",
+            "label": {
+              "en": "Regular",
+              "nl": "Normaal"
+            }
+          },
+          {
+            "id": "short",
+            "label": {
+              "en": "Fast",
+              "nl": "Snel"
+            }
+          },
+          {
+            "id": "floor",
+            "label": {
+              "en": "Floor only",
+              "nl": "Alleen vloer"
+            }
+          },
+          {
+            "id": "water",
+            "label": {
+              "en": "Water line",
+              "nl": "Waterlijn"
+            }
+          },
+          {
+            "id": "ultra",
+            "label": {
+              "en": "Ultra clean",
+              "nl": "Ultra schoon"
+            }
+          },
+          {
+            "id": "stairs",
+            "label": {
+              "en": "Full coverage",
+              "nl": "Volledige dekking"
+            }
+          }
+        ]
+      },
+      {
+        "id": "hs_saturday_duration",
+        "type": "number",
+        "label": {
+          "en": "Duration (min)",
+          "nl": "Duur (min)"
+        },
+        "hint": {
+          "en": "0 = the duration of the mode from the Cleaning settings.",
+          "nl": "0 = de duur van de modus uit de instellingen bij Schoonmaken."
+        },
+        "value": 0,
+        "min": 0,
+        "max": 600,
+        "step": 5
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Homey schedule: Sunday",
+      "nl": "Homey-schema: zondag"
+    },
+    "children": [
+      {
+        "id": "hs_sunday_on",
+        "type": "checkbox",
+        "label": {
+          "en": "Clean on Sunday",
+          "nl": "Schoonmaken op zondag"
+        },
+        "value": false
+      },
+      {
+        "id": "hs_sunday_time",
+        "type": "text",
+        "label": {
+          "en": "Time (HH:mm)",
+          "nl": "Tijd (UU:mm)"
+        },
+        "value": "00:01",
+        "pattern": "^([01]?\\d|2[0-3])[:.][0-5]\\d$",
+        "hint": {
+          "en": "Homey's time zone.",
+          "nl": "Tijdzone van je Homey."
+        }
+      },
+      {
+        "id": "hs_sunday_mode",
+        "type": "dropdown",
+        "label": {
+          "en": "Mode",
+          "nl": "Modus"
+        },
+        "value": "all",
+        "values": [
+          {
+            "id": "all",
+            "label": {
+              "en": "Regular",
+              "nl": "Normaal"
+            }
+          },
+          {
+            "id": "short",
+            "label": {
+              "en": "Fast",
+              "nl": "Snel"
+            }
+          },
+          {
+            "id": "floor",
+            "label": {
+              "en": "Floor only",
+              "nl": "Alleen vloer"
+            }
+          },
+          {
+            "id": "water",
+            "label": {
+              "en": "Water line",
+              "nl": "Waterlijn"
+            }
+          },
+          {
+            "id": "ultra",
+            "label": {
+              "en": "Ultra clean",
+              "nl": "Ultra schoon"
+            }
+          },
+          {
+            "id": "stairs",
+            "label": {
+              "en": "Full coverage",
+              "nl": "Volledige dekking"
+            }
+          }
+        ]
+      },
+      {
+        "id": "hs_sunday_duration",
+        "type": "number",
+        "label": {
+          "en": "Duration (min)",
+          "nl": "Duur (min)"
+        },
+        "hint": {
+          "en": "0 = the duration of the mode from the Cleaning settings.",
+          "nl": "0 = de duur van de modus uit de instellingen bij Schoonmaken."
+        },
+        "value": 0,
+        "min": 0,
+        "max": 600,
+        "step": 5
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
       "en": "Robot",
       "nl": "Robot"
     },

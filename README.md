@@ -9,7 +9,7 @@ Inloggen gaat net als in de MyDolphin Plus-app: met je e-mailadres en een code p
 > Maytronics kan dit op elk moment veranderen, en dan werkt de app niet meer.
 > Niet gemaakt, ondersteund of goedgekeurd door Maytronics. Dolphin en Maytronics zijn handelsmerken van Maytronics Ltd.
 
-Versie: **0.2.2**. Getest met een **Dolphin M5** op een Homey Pro (Early 2023), firmware 13.6.
+Versie: **0.3.0**. Getest met een **Dolphin M5** op een Homey Pro (Early 2023), firmware 13.6.
 
 ---
 
@@ -53,9 +53,11 @@ staat in de instellingen onder *Ondersteunde modi*.
 **Resterende tijd**: minuten tot het einde van de ronde, berekend uit de starttijd en de cyclustijd.
 Buiten een ronde is dit 0.
 
-**Volgende ronde**: de eerstvolgende geplande start, bijvoorbeeld `do 00:01 · Normaal`. Een ingestelde
-uitgestelde start gaat voor op het weekschema (`uitgesteld wo 06:00 · Ultra schoon`). Tijden zijn in de
-tijdzone van de robot. Staat er niets gepland, dan is het veld leeg.
+**Volgende ronde**: de eerstvolgende geplande start, uit het [Homey-schema](#homey-schema) of uit het eigen
+schema van de robot, wat het eerst komt. Bijvoorbeeld `ma 00:01 · Normaal (Homey)` voor het Homey-schema,
+`do 00:01 · Normaal` voor het eigen schema van de robot, of `uitgesteld wo 06:00 · Ultra schoon` voor een
+uitgestelde start. Staat er niets gepland, dan staat er *Niets gepland*. Starts vanuit je eigen Flows ziet de
+app niet: gebruik daarvoor het Homey-schema.
 
 **Filter**: hoe vol het filter is: *Leeg*, *Gedeeltelijk vol*, *Raakt vol*, *Bijna vol*, *Vol*,
 *Storing* of *Niet beschikbaar*. Dit werkt alleen bij robots met een filterindicator.
@@ -89,6 +91,7 @@ Het veld verschijnt vanzelf zodra de robot een temperatuur meldt.
 | Voeding is offline gegaan | De voeding verliest de verbinding met de cloud | – |
 | Voeding is weer online | De verbinding is terug | – |
 | Watertemperatuur gemeld | De robot meldt een temperatuur (M700) | *Temperatuur* (°C) |
+| Geplande ronde is niet gestart | Homey-schema: de robot maakt een aantal minuten na een geplande start niet schoon. Overgeslagen of gepauzeerde rondes tellen niet mee. | *Geplande tijd*, *Modus* |
 | Inlog is verlopen | Maytronics accepteert de inlog niet meer (zie [Inlog en sessie](#2-inlog-en-sessie)) | – |
 
 #### Condities (En…)
@@ -98,6 +101,8 @@ Het veld verschijnt vanzelf zodra de robot een temperatuur meldt.
 | Voeding is online | De voeding verbonden is met de cloud |
 | Heeft een fout | Robot of voeding een fout meldt |
 | Schema staat aan voor *dag* | Het eigen weekschema van de robot die dag een ronde heeft |
+| Er staat vandaag een ronde gepland (Homey-schema) | Het Homey-schema vandaag een start heeft (ook als die al geweest is) |
+| Homey-schema is gepauzeerd | Het Homey-schema op pauze staat |
 | Modus *x* wordt ondersteund | Deze robot de gekozen modus heeft (handig in Flows voor meerdere robots) |
 
 Alle condities kun je omdraaien ("is **niet** aan het schoonmaken").
@@ -111,6 +116,11 @@ Alle condities kun je omdraaien ("is **niet** aan het schoonmaken").
 | Zet de duur van de huidige ronde op *minuten* | Verlengt of verkort de lopende ronde. Werkt alleen tijdens het schoonmaken. |
 | Plan *dag* om *tijd* in *modus* | Zet een ronde in het eigen weekschema van de robot. Met *elke dag* stel je alle dagen tegelijk in. |
 | Zet het schema uit voor *dag* | Haalt een dag (of *elke dag*) uit het weekschema |
+| Homey-schema: *dag* om *tijd* in *modus* voor *minuten* | Plant een dag (of *elke dag*) in het Homey-schema |
+| Homey-schema: zet *dag* uit | Haalt een dag (of *elke dag*) uit het Homey-schema |
+| Homey-schema pauzeren / hervatten | Bijvoorbeeld voor vakantie, de winter of als het zwembad is afgedekt |
+| Volgende geplande ronde overslaan | Alleen de eerstvolgende start van het Homey-schema, daarna gaat het schema door |
+| Volgende geplande ronde in *modus* voor *minuten* | Eenmalig een andere modus of duur, bijvoorbeeld *Ultra schoon* na een storm. Het schema zelf verandert niet. |
 | Stel uitgestelde start in om *tijd* in *modus* | Robot start één keer op die tijd (alleen robots met *delay*) |
 | Annuleer de uitgestelde start | – |
 | Reset de filterindicator | Na het schoonmaken van het filter |
@@ -131,7 +141,35 @@ bijvoorbeeld de LED of het ophaalpunt bij een M5, dan stopt de Flow met een duid
   schoonmaak in *Ultra schoon* voor 180 minuten.
 - **Niet tijdens het zwemmen:** *Als* iemand thuiskomt of de zwembadlamp aangaat → *En* is aan het schoonmaken → *Dan* stop schoonmaak.
 - **Wifi bewaken:** *Als* de voeding offline is gegaan → *Dan* stuur een melding, zodat je weet dat de robot vannacht niet gaat schoonmaken.
-- **Zomer- en winterschema:** op 1 mei *Plan elke dag om 00:01 in Normaal*, op 1 oktober *Plan maandag en donderdag* en *Zet het schema uit* voor de andere dagen.
+- **Zomer- en winterschema:** op 1 mei *Homey-schema hervatten*, op 1 oktober *Homey-schema pauzeren*.
+- **Na een storm:** *Als* windsnelheid boven 50 km/u → *Dan* volgende geplande ronde in *Ultra schoon* voor 180 minuten.
+- **Feestje:** *Als* de modus "Feest" aangaat → *Dan* volgende geplande ronde overslaan.
+
+### Homey-schema
+Naast het eigen weekschema van de robot heeft de app een **Homey-schema**: Homey start de robot zelf op de
+tijden die je in de apparaatinstellingen kiest. Het voordeel: je ziet het bij *Volgende ronde*, je kunt per dag
+een andere modus en duur kiezen, en je kunt het vanuit Flows pauzeren, overslaan of eenmalig aanpassen.
+
+Voorbeeld:
+
+| Dag | Tijd | Modus | Duur |
+|---|---|---|---|
+| ma – vr | 00:01 | Normaal | 0 (= duur van de modus) |
+| za | 00:01 | Ultra schoon | 180 min |
+| zo | uit | | |
+
+Zo werkt het:
+- De tijden zijn in de **tijdzone van je Homey**. Zomer- en wintertijd gaan vanzelf goed.
+- Maakt de robot op de geplande tijd al schoon, dan slaat Homey die keer over.
+- Is de verbinding met de robot even weg, dan probeert Homey het nog tot 10 minuten na de geplande tijd.
+- Start de robot niet, dan gaat na het ingestelde aantal minuten (standaard 10) de trigger
+  **Geplande ronde is niet gestart** af. Gebruik die voor een melding in plaats van een eigen controle-Flow:
+  hij weet welke dagen gepland zijn, en houdt rekening met pauze en overslaan.
+- Elke start van het Homey-schema laat ook gewoon *Schoonmaak is gestart* afgaan en komt op de tijdlijn.
+- Gebruik het Homey-schema **of** het eigen schema van de robot, niet allebei voor dezelfde tijd.
+  Het eigen schema zet je uit met de actie *Zet het schema uit voor elke dag*.
+- Het Homey-schema draait op je Homey: is je Homey of internet op dat moment weg, dan start de robot niet.
+  Het eigen schema van de robot heeft daar geen last van.
 
 ### Instellingen (apparaat → instellingen)
 
@@ -148,6 +186,13 @@ bijvoorbeeld de LED of het ophaalpunt bij een M5, dan stopt de Flow met een duid
 
   Fouten die tijdens de ronde optraden, staan in de eindmelding: `… Fouten: Robot zit vast (14)`.
 - *Fouten direct melden* (standaard aan): elke fout komt meteen op de tijdlijn, met omschrijving en code.
+
+**Homey-schema**
+- *Homey-schema pauzeren*: zet alle geplande starts tijdelijk stil.
+- *Melding niet gestart na (min)*: wanneer *Geplande ronde is niet gestart* afgaat. 0 = uit.
+- *Gepland* (alleen lezen): overzicht van het schema.
+- Per dag (*Homey-schema: maandag* … *zondag*): aan/uit, tijd (UU:mm), modus en duur
+  (0 = de duur van de modus bij *Schoonmaken*).
 
 **Robot** (alleen lezen, wordt automatisch bijgewerkt)
 - Model en robottype, firmware van robot en voeding, wifinetwerk, ondersteunde modi, het weekschema zoals het
@@ -167,9 +212,9 @@ bijvoorbeeld de LED of het ophaalpunt bij een M5, dan stopt de Flow met een duid
 | Voeding offline, Fout, Schoonmaken | Wanneer dit aan of uit was |
 
 ### Robot alleen vanuit Homey aansturen
-De robot heeft ook een **eigen weekschema** (in de MyDolphin Plus-app). Dat blijft gewoon werken naast je Flows.
+De robot heeft ook een **eigen weekschema** (in de MyDolphin Plus-app). Dat blijft gewoon werken naast Homey.
 Wil je dat alleen Homey bepaalt wanneer er wordt schoongemaakt, zet dan dat schema uit met de actie
-**"Zet het schema uit voor elke dag"**, en start de robot daarna met je eigen Flows.
+**"Zet het schema uit voor elke dag"** en gebruik het [Homey-schema](#homey-schema).
 Het eigen schema is wel betrouwbaarder: dat draait ook als je Homey of internet even weg is.
 
 ---
@@ -239,6 +284,7 @@ en draai `homey app install`. Je robot, inlog en Flows blijven behouden.
 | `drivers/dolphin/pair/login.html`, `repair/login.html` | Inlogschermen |
 | `lib/MaytronicsApi.js` | Cognito-login met code, refresh token, profiel, robotdetails, features en AWS-sleutels |
 | `lib/DolphinMqtt.js` | MQTT over een SigV4-ondertekende websocket naar AWS IoT, plus commando's (shadow en dynamisch kanaal) |
+| `lib/homeySchedule.js` | Pure functies voor het Homey-schema: volgende start, wanneer starten, niet-gestart-controle, tijdzones |
 | `lib/robotState.js` | Pure functies: status, filter, fouten, volgende ronde, schema, meldingsteksten |
 | `lib/texts.js` | Foutcodes met uitleg en modusnamen (en/nl) |
 | `vendor/mqtt.js` | Gebundelde mqtt.js (`npm install && npm run bundle` om te vernieuwen) |

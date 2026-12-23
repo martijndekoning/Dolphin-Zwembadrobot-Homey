@@ -13,7 +13,9 @@
     "no_led": "Deze robot heeft geen bedienbare LED.",
     "not_cleaning": "De robot maakt nu niet schoon; de duur kan alleen tijdens een ronde worden gewijzigd.",
     "delay_unsupported": "Deze robot ondersteunt geen uitgestelde start.",
-    "power_supply_offline": "De voeding is offline (geen verbinding met de Maytronics-cloud)."
+    "power_supply_offline": "De voeding is offline (geen verbinding met de Maytronics-cloud).",
+    "invalid_time": "\"__time__\" is geen geldige tijd. Gebruik UU:mm, bijvoorbeeld 00:01.",
+    "nothing_planned": "Er staat niets gepland in het Homey-schema."
   },
   "notifications": {
     "login_expired": "**__name__**: de inlog bij MyDolphin Plus is verlopen. Open het apparaat, kies Herstellen en log opnieuw in met een nieuwe code per mail."

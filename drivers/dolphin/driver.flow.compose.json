@@ -143,6 +143,37 @@
       ]
     },
     {
+      "id": "scheduled_not_started",
+      "title": {
+        "en": "Scheduled cycle did not start",
+        "nl": "Geplande ronde is niet gestart"
+      },
+      "hint": {
+        "en": "Homey schedule: the robot is not cleaning some minutes after a planned start (see the settings).",
+        "nl": "Homey-schema: de robot maakt een aantal minuten na een geplande start niet schoon (zie de instellingen)."
+      },
+      "tokens": [
+        {
+          "name": "time",
+          "type": "string",
+          "title": {
+            "en": "Planned time",
+            "nl": "Geplande tijd"
+          },
+          "example": "00:01"
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "title": {
+            "en": "Mode",
+            "nl": "Modus"
+          },
+          "example": "Normaal"
+        }
+      ]
+    },
+    {
       "id": "login_expired",
       "title": {
         "en": "Login expired",
@@ -247,6 +278,20 @@
           ]
         }
       ]
+    },
+    {
+      "id": "homey_schedule_today",
+      "title": {
+        "en": "A cycle !{{is|is not}} planned today (Homey schedule)",
+        "nl": "Er staat vandaag !{{een|geen}} ronde gepland (Homey-schema)"
+      }
+    },
+    {
+      "id": "homey_schedule_paused",
+      "title": {
+        "en": "Homey schedule !{{is|is not}} paused",
+        "nl": "Homey-schema is !{{|niet}} gepauzeerd"
+      }
     },
     {
       "id": "mode_supported",
@@ -594,6 +639,272 @@
         "en": "Not every model supports this.",
         "nl": "Niet elk model ondersteunt dit."
       }
+    },
+    {
+      "id": "homey_schedule_set_day",
+      "title": {
+        "en": "Plan a day in the Homey schedule",
+        "nl": "Dag inplannen in het Homey-schema"
+      },
+      "titleFormatted": {
+        "en": "Homey schedule: [[day]] at [[time]] in [[mode]] mode for [[duration]] minutes",
+        "nl": "Homey-schema: [[day]] om [[time]] in modus [[mode]] voor [[duration]] minuten"
+      },
+      "hint": {
+        "en": "Duration 0 uses the duration of the mode from the settings.",
+        "nl": "Bij duur 0 geldt de duur van de modus uit de instellingen."
+      },
+      "args": [
+        {
+          "name": "day",
+          "type": "dropdown",
+          "title": {
+            "en": "Day",
+            "nl": "Dag"
+          },
+          "values": [
+            {
+              "id": "all",
+              "label": {
+                "en": "every day",
+                "nl": "elke dag"
+              }
+            },
+            {
+              "id": "monday",
+              "label": {
+                "en": "Monday",
+                "nl": "maandag"
+              }
+            },
+            {
+              "id": "tuesday",
+              "label": {
+                "en": "Tuesday",
+                "nl": "dinsdag"
+              }
+            },
+            {
+              "id": "wednesday",
+              "label": {
+                "en": "Wednesday",
+                "nl": "woensdag"
+              }
+            },
+            {
+              "id": "thursday",
+              "label": {
+                "en": "Thursday",
+                "nl": "donderdag"
+              }
+            },
+            {
+              "id": "friday",
+              "label": {
+                "en": "Friday",
+                "nl": "vrijdag"
+              }
+            },
+            {
+              "id": "saturday",
+              "label": {
+                "en": "Saturday",
+                "nl": "zaterdag"
+              }
+            },
+            {
+              "id": "sunday",
+              "label": {
+                "en": "Sunday",
+                "nl": "zondag"
+              }
+            }
+          ]
+        },
+        {
+          "name": "time",
+          "type": "time",
+          "title": {
+            "en": "Time",
+            "nl": "Tijd"
+          }
+        },
+        {
+          "name": "mode",
+          "type": "autocomplete",
+          "title": {
+            "en": "Mode",
+            "nl": "Modus"
+          },
+          "placeholder": {
+            "en": "Choose a mode",
+            "nl": "Kies een modus"
+          }
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "title": {
+            "en": "Minutes",
+            "nl": "Minuten"
+          },
+          "min": 0,
+          "max": 600,
+          "step": 5,
+          "placeholder": {
+            "en": "0 = default",
+            "nl": "0 = standaard"
+          }
+        }
+      ]
+    },
+    {
+      "id": "homey_schedule_disable_day",
+      "title": {
+        "en": "Turn off a day in the Homey schedule",
+        "nl": "Dag uitzetten in het Homey-schema"
+      },
+      "titleFormatted": {
+        "en": "Homey schedule: turn off [[day]]",
+        "nl": "Homey-schema: zet [[day]] uit"
+      },
+      "args": [
+        {
+          "name": "day",
+          "type": "dropdown",
+          "title": {
+            "en": "Day",
+            "nl": "Dag"
+          },
+          "values": [
+            {
+              "id": "all",
+              "label": {
+                "en": "every day",
+                "nl": "elke dag"
+              }
+            },
+            {
+              "id": "monday",
+              "label": {
+                "en": "Monday",
+                "nl": "maandag"
+              }
+            },
+            {
+              "id": "tuesday",
+              "label": {
+                "en": "Tuesday",
+                "nl": "dinsdag"
+              }
+            },
+            {
+              "id": "wednesday",
+              "label": {
+                "en": "Wednesday",
+                "nl": "woensdag"
+              }
+            },
+            {
+              "id": "thursday",
+              "label": {
+                "en": "Thursday",
+                "nl": "donderdag"
+              }
+            },
+            {
+              "id": "friday",
+              "label": {
+                "en": "Friday",
+                "nl": "vrijdag"
+              }
+            },
+            {
+              "id": "saturday",
+              "label": {
+                "en": "Saturday",
+                "nl": "zaterdag"
+              }
+            },
+            {
+              "id": "sunday",
+              "label": {
+                "en": "Sunday",
+                "nl": "zondag"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "homey_schedule_pause",
+      "title": {
+        "en": "Pause the Homey schedule",
+        "nl": "Homey-schema pauzeren"
+      }
+    },
+    {
+      "id": "homey_schedule_resume",
+      "title": {
+        "en": "Resume the Homey schedule",
+        "nl": "Homey-schema hervatten"
+      }
+    },
+    {
+      "id": "homey_schedule_skip_next",
+      "title": {
+        "en": "Skip the next planned cycle",
+        "nl": "Volgende geplande ronde overslaan"
+      },
+      "hint": {
+        "en": "Homey schedule. Only the next start is skipped; after that the schedule continues.",
+        "nl": "Homey-schema. Alleen de eerstvolgende start wordt overgeslagen, daarna gaat het schema gewoon door."
+      }
+    },
+    {
+      "id": "homey_schedule_override_next",
+      "title": {
+        "en": "Next planned cycle in another mode",
+        "nl": "Volgende geplande ronde in andere modus"
+      },
+      "titleFormatted": {
+        "en": "Next planned cycle in [[mode]] mode for [[duration]] minutes",
+        "nl": "Volgende geplande ronde in modus [[mode]] voor [[duration]] minuten"
+      },
+      "hint": {
+        "en": "Homey schedule. One time only; the schedule itself does not change. Duration 0 keeps the planned duration.",
+        "nl": "Homey-schema. Eenmalig: het schema zelf verandert niet. Bij duur 0 blijft de geplande duur."
+      },
+      "args": [
+        {
+          "name": "mode",
+          "type": "autocomplete",
+          "title": {
+            "en": "Mode",
+            "nl": "Modus"
+          },
+          "placeholder": {
+            "en": "Choose a mode",
+            "nl": "Kies een modus"
+          }
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "title": {
+            "en": "Minutes",
+            "nl": "Minuten"
+          },
+          "min": 0,
+          "max": 600,
+          "step": 5,
+          "placeholder": {
+            "en": "0 = as planned",
+            "nl": "0 = zoals gepland"
+          }
+        }
+      ]
     },
     {
       "id": "reset_filter",

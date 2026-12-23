@@ -10,10 +10,13 @@ ON THE DEVICE
 - Power supply offline, WiFi signal and number of cycles.
 - LED and water temperature on robots that have them (for example the M700).
 
+HOMEY SCHEDULE
+Let Homey start the robot at set times, with its own mode and duration per day (for example Mon–Fri Regular, Sat Ultra clean for 180 minutes). Next cycle shows when. From a Flow you can pause the schedule, skip the next cycle or run it once in another mode, and a trigger tells you when a planned cycle did not start.
+
 FLOWS
-When: cleaning started or finished (with minutes), error occurred or cleared, filter (almost) full, power supply offline or back online, water temperature reported, login expired.
+When: cleaning started or finished (with minutes), error occurred or cleared, filter (almost) full, power supply offline or back online, water temperature reported, planned cycle did not start, login expired.
 And: is cleaning, power supply online, has an error, schedule enabled for a day, mode supported.
-Then: start in a mode with a duration, stop, go to the pickup point, change the duration of the current cycle, set or disable the weekly schedule per day, delayed start, reset the filter indicator, LED on/off, mode and brightness, drive manually, measure water temperature, refresh status.
+Then: start in a mode with a duration, set, pause, skip or change the Homey schedule, stop, go to the pickup point, change the duration of the current cycle, set or disable the weekly schedule per day, delayed start, reset the filter indicator, LED on/off, mode and brightness, drive manually, measure water temperature, refresh status.
 
 For example, start an extra cycle after a storm, stop the robot when someone goes swimming, or get a message when the filter is full or the WiFi drops.
 

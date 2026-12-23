@@ -13,7 +13,9 @@
     "no_led": "This robot has no controllable LED.",
     "not_cleaning": "The robot is not cleaning; the duration can only be changed during a cycle.",
     "delay_unsupported": "This robot does not support a delayed start.",
-    "power_supply_offline": "The power supply is offline (no connection to the Maytronics cloud)."
+    "power_supply_offline": "The power supply is offline (no connection to the Maytronics cloud).",
+    "invalid_time": "\"__time__\" is not a valid time. Use HH:mm, for example 00:01.",
+    "nothing_planned": "Nothing is planned in the Homey schedule."
   },
   "notifications": {
     "login_expired": "**__name__**: the MyDolphin Plus login has expired. Open the device, choose Repair and log in with a new email code."

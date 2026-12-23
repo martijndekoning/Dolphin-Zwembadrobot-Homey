@@ -107,6 +107,7 @@ class DolphinDriver extends Homey.Driver {
     this.powerSupplyOnline = cards.getDeviceTriggerCard('power_supply_online');
     this.temperatureReported = cards.getDeviceTriggerCard('temperature_reported');
     this.loginExpired = cards.getDeviceTriggerCard('login_expired');
+    this.scheduledNotStarted = cards.getDeviceTriggerCard('scheduled_not_started');
 
     // Mode lists show only the modes this robot supports
     const modeAutocomplete = async (query, { device }) => {
@@ -124,6 +125,8 @@ class DolphinDriver extends Homey.Driver {
     condition('power_supply_online', ({ device }) => device.isPowerSupplyOnline());
     condition('has_error', ({ device }) => device.hasError());
     condition('schedule_enabled', ({ device, day }) => device.isScheduleEnabled(day));
+    condition('homey_schedule_today', ({ device }) => device.isHomeyCyclePlannedToday());
+    condition('homey_schedule_paused', ({ device }) => Boolean(device.getSetting('hs_paused')));
     condition('mode_supported', ({ device, mode }) => device.supportedModes().includes(modeId(mode)))
       .registerArgumentAutocompleteListener('mode', async (query) => Object.keys(MODES)
         .filter((id) => id !== 'pickup')
@@ -141,6 +144,14 @@ class DolphinDriver extends Homey.Driver {
     action('set_delay', ({ device, time, mode }) => device.setDelay(time, modeId(mode)))
       .registerArgumentAutocompleteListener('mode', modeAutocomplete);
     action('cancel_delay', ({ device }) => device.cancelDelay());
+    action('homey_schedule_set_day', ({ device, day, time, mode, duration }) => device.setHomeyScheduleDay(day, time, modeId(mode), duration))
+      .registerArgumentAutocompleteListener('mode', modeAutocomplete);
+    action('homey_schedule_disable_day', ({ device, day }) => device.disableHomeyScheduleDay(day));
+    action('homey_schedule_pause', ({ device }) => device.setHomeySchedulePaused(true));
+    action('homey_schedule_resume', ({ device }) => device.setHomeySchedulePaused(false));
+    action('homey_schedule_skip_next', ({ device }) => device.skipNextHomeyCycle());
+    action('homey_schedule_override_next', ({ device, mode, duration }) => device.overrideNextHomeyCycle(modeId(mode), duration))
+      .registerArgumentAutocompleteListener('mode', modeAutocomplete);
     action('reset_filter', ({ device }) => device.resetFilter());
     action('set_led', ({ device, state }) => device.setLed({ ledEnable: state === 'on' }));
     action('set_led_mode', ({ device, mode }) => device.setLed({ ledEnable: true, ledMode: Number(mode) }));

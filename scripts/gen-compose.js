@@ -26,6 +26,16 @@ const MODES = [
   ['stairs', 'Full coverage', 'Volledige dekking'],
 ];
 
+const SCHEDULE_DAYS = [
+  ['monday', 'Monday', 'maandag'],
+  ['tuesday', 'Tuesday', 'dinsdag'],
+  ['wednesday', 'Wednesday', 'woensdag'],
+  ['thursday', 'Thursday', 'donderdag'],
+  ['friday', 'Friday', 'vrijdag'],
+  ['saturday', 'Saturday', 'zaterdag'],
+  ['sunday', 'Sunday', 'zondag'],
+];
+
 const label = (id, en, nl) => ({ id, type: 'label', label: t(en, nl), value: '' });
 
 write('drivers/dolphin/driver.settings.compose.json', [
@@ -53,6 +63,69 @@ write('drivers/dolphin/driver.settings.compose.json', [
       })),
     ],
   },
+  {
+    type: 'group',
+    label: t('Homey schedule', 'Homey-schema'),
+    children: [
+      {
+        id: 'hs_info',
+        type: 'label',
+        label: t('How it works', 'Zo werkt het'),
+        value: '',
+        hint: t('Homey starts the robot at the times below, separate from the robot\'s own schedule. Choose a mode and duration per day. A day is skipped when the robot is already cleaning.', 'Homey start de robot op de tijden hieronder, los van het eigen schema van de robot. Kies per dag een modus en duur. Maakt de robot al schoon, dan wordt die keer overgeslagen.'),
+      },
+      {
+        id: 'hs_paused',
+        type: 'checkbox',
+        label: t('Pause the Homey schedule', 'Homey-schema pauzeren'),
+        hint: t('For example during holidays or in winter. Also possible from a Flow.', 'Bijvoorbeeld tijdens vakantie of in de winter. Kan ook vanuit een Flow.'),
+        value: false,
+      },
+      {
+        id: 'hs_alert_minutes',
+        type: 'number',
+        label: t('Not started alert after (min)', 'Melding niet gestart na (min)'),
+        hint: t('The Flow trigger "Scheduled cycle did not start" fires when the robot is not cleaning this many minutes after a planned start. 0 = off.', 'De trigger "Geplande ronde is niet gestart" gaat af als de robot zoveel minuten na een geplande start niet schoonmaakt. 0 = uit.'),
+        value: 10,
+        min: 0,
+        max: 120,
+        step: 5,
+      },
+      label('hs_summary', 'Planned', 'Gepland'),
+    ],
+  },
+  ...SCHEDULE_DAYS.map(([day, en, nl]) => ({
+    type: 'group',
+    label: t(`Homey schedule: ${en}`, `Homey-schema: ${nl}`),
+    children: [
+      { id: `hs_${day}_on`, type: 'checkbox', label: t(`Clean on ${en}`, `Schoonmaken op ${nl}`), value: false },
+      {
+        id: `hs_${day}_time`,
+        type: 'text',
+        label: t('Time (HH:mm)', 'Tijd (UU:mm)'),
+        value: '00:01',
+        pattern: '^([01]?\\d|2[0-3])[:.][0-5]\\d$',
+        hint: t('Homey\'s time zone.', 'Tijdzone van je Homey.'),
+      },
+      {
+        id: `hs_${day}_mode`,
+        type: 'dropdown',
+        label: t('Mode', 'Modus'),
+        value: 'all',
+        values: MODES.map(([id, men, mnl]) => ({ id, label: t(men, mnl) })),
+      },
+      {
+        id: `hs_${day}_duration`,
+        type: 'number',
+        label: t('Duration (min)', 'Duur (min)'),
+        hint: t('0 = the duration of the mode from the Cleaning settings.', '0 = de duur van de modus uit de instellingen bij Schoonmaken.'),
+        value: 0,
+        min: 0,
+        max: 600,
+        step: 5,
+      },
+    ],
+  })),
   {
     type: 'group',
     label: t('Robot', 'Robot'),
@@ -154,6 +227,15 @@ write('drivers/dolphin/driver.flow.compose.json', {
       tokens: [{ name: 'temperature', type: 'number', title: t('Temperature', 'Temperatuur'), example: 26 }],
     },
     {
+      id: 'scheduled_not_started',
+      title: t('Scheduled cycle did not start', 'Geplande ronde is niet gestart'),
+      hint: t('Homey schedule: the robot is not cleaning some minutes after a planned start (see the settings).', 'Homey-schema: de robot maakt een aantal minuten na een geplande start niet schoon (zie de instellingen).'),
+      tokens: [
+        { name: 'time', type: 'string', title: t('Planned time', 'Geplande tijd'), example: '00:01' },
+        { name: 'mode', type: 'string', title: t('Mode', 'Modus'), example: 'Normaal' },
+      ],
+    },
+    {
       id: 'login_expired',
       title: t('Login expired', 'Inlog is verlopen'),
       hint: t('Repair the device and log in again with a new email code.', 'Herstel het apparaat en log opnieuw in met een nieuwe code per mail.'),
@@ -169,6 +251,8 @@ write('drivers/dolphin/driver.flow.compose.json', {
       titleFormatted: t('Schedule !{{is|is not}} on for [[day]]', 'Schema !{{staat|staat niet}} aan voor [[day]]'),
       args: [dayArg(false)],
     },
+    { id: 'homey_schedule_today', title: t('A cycle !{{is|is not}} planned today (Homey schedule)', 'Er staat vandaag !{{een|geen}} ronde gepland (Homey-schema)') },
+    { id: 'homey_schedule_paused', title: t('Homey schedule !{{is|is not}} paused', 'Homey-schema is !{{|niet}} gepauzeerd') },
     {
       id: 'mode_supported',
       title: t('Mode !{{is|is not}} supported', 'Modus !{{wordt|wordt niet}} ondersteund'),
@@ -217,6 +301,41 @@ write('drivers/dolphin/driver.flow.compose.json', {
       args: [{ name: 'time', type: 'time', title: t('Time', 'Tijd') }, modeArg()],
     },
     { id: 'cancel_delay', title: t('Cancel delayed start', 'Uitgestelde start annuleren'), hint: notEvery },
+    {
+      id: 'homey_schedule_set_day',
+      title: t('Plan a day in the Homey schedule', 'Dag inplannen in het Homey-schema'),
+      titleFormatted: t('Homey schedule: [[day]] at [[time]] in [[mode]] mode for [[duration]] minutes', 'Homey-schema: [[day]] om [[time]] in modus [[mode]] voor [[duration]] minuten'),
+      hint: t('Duration 0 uses the duration of the mode from the settings.', 'Bij duur 0 geldt de duur van de modus uit de instellingen.'),
+      args: [
+        dayArg(true),
+        { name: 'time', type: 'time', title: t('Time', 'Tijd') },
+        modeArg(),
+        { name: 'duration', type: 'number', title: t('Minutes', 'Minuten'), min: 0, max: 600, step: 5, placeholder: t('0 = default', '0 = standaard') },
+      ],
+    },
+    {
+      id: 'homey_schedule_disable_day',
+      title: t('Turn off a day in the Homey schedule', 'Dag uitzetten in het Homey-schema'),
+      titleFormatted: t('Homey schedule: turn off [[day]]', 'Homey-schema: zet [[day]] uit'),
+      args: [dayArg(true)],
+    },
+    { id: 'homey_schedule_pause', title: t('Pause the Homey schedule', 'Homey-schema pauzeren') },
+    { id: 'homey_schedule_resume', title: t('Resume the Homey schedule', 'Homey-schema hervatten') },
+    {
+      id: 'homey_schedule_skip_next',
+      title: t('Skip the next planned cycle', 'Volgende geplande ronde overslaan'),
+      hint: t('Homey schedule. Only the next start is skipped; after that the schedule continues.', 'Homey-schema. Alleen de eerstvolgende start wordt overgeslagen, daarna gaat het schema gewoon door.'),
+    },
+    {
+      id: 'homey_schedule_override_next',
+      title: t('Next planned cycle in another mode', 'Volgende geplande ronde in andere modus'),
+      titleFormatted: t('Next planned cycle in [[mode]] mode for [[duration]] minutes', 'Volgende geplande ronde in modus [[mode]] voor [[duration]] minuten'),
+      hint: t('Homey schedule. One time only; the schedule itself does not change. Duration 0 keeps the planned duration.', 'Homey-schema. Eenmalig: het schema zelf verandert niet. Bij duur 0 blijft de geplande duur.'),
+      args: [
+        modeArg(),
+        { name: 'duration', type: 'number', title: t('Minutes', 'Minuten'), min: 0, max: 600, step: 5, placeholder: t('0 = as planned', '0 = zoals gepland') },
+      ],
+    },
     { id: 'reset_filter', title: t('Reset filter indicator', 'Filterindicator resetten') },
     {
       id: 'set_led',

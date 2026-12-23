@@ -10,10 +10,13 @@ OP DE TEGEL
 - Voeding offline, wifi-signaal en het aantal rondes.
 - LED en watertemperatuur bij robots die dat hebben (bijvoorbeeld de M700).
 
+HOMEY-SCHEMA
+Laat Homey de robot op vaste tijden starten, met per dag een eigen modus en duur (bijvoorbeeld ma–vr Normaal, za Ultra schoon 180 minuten). Volgende ronde toont wanneer. Vanuit een Flow kun je het schema pauzeren, de volgende ronde overslaan of eenmalig in een andere modus laten draaien, en je krijgt een trigger als een geplande ronde niet is gestart.
+
 FLOWS
-Als: schoonmaak gestart of klaar (met minuten), fout opgetreden of opgelost, filter (bijna) vol, voeding offline of weer online, watertemperatuur gemeld, inlog verlopen.
+Als: schoonmaak gestart of klaar (met minuten), fout opgetreden of opgelost, filter (bijna) vol, voeding offline of weer online, watertemperatuur gemeld, geplande ronde niet gestart, inlog verlopen.
 En: is aan het schoonmaken, voeding online, heeft een fout, schema staat aan voor een dag, modus wordt ondersteund.
-Dan: start in een modus met een duur, stop, naar het ophaalpunt, duur van de huidige ronde wijzigen, weekschema per dag instellen of uitzetten, uitgestelde start, filterindicator resetten, LED aan/uit, modus en helderheid, handmatig rijden, watertemperatuur meten, status verversen.
+Dan: start in een modus met een duur, Homey-schema instellen, pauzeren, overslaan of eenmalig aanpassen, stop, naar het ophaalpunt, duur van de huidige ronde wijzigen, weekschema per dag instellen of uitzetten, uitgestelde start, filterindicator resetten, LED aan/uit, modus en helderheid, handmatig rijden, watertemperatuur meten, status verversen.
 
 Zo kun je bijvoorbeeld een extra ronde starten na een storm, de robot stoppen als er gezwommen wordt, of een bericht krijgen als het filter vol is of de wifi wegvalt.
 

@@ -5,6 +5,7 @@ const Homey = require('homey');
 const { MaytronicsSession, ReauthRequiredError } = require('../../lib/MaytronicsApi');
 const { DolphinMqtt } = require('../../lib/DolphinMqtt');
 const S = require('../../lib/robotState');
+const HS = require('../../lib/homeySchedule');
 const { errorText, errorInstructions, modeName } = require('../../lib/texts');
 
 const POLL_INTERVAL_MS = 60 * 1000;
@@ -75,6 +76,8 @@ class DolphinDevice extends Homey.Device {
     await this.setUnavailable(this.homey.__('errors.connecting')).catch(this.error);
     this._connect();
 
+    this._onHomeyScheduleChanged().catch(this.error);
+
     this._timers.poll = this.homey.setInterval(() => {
       if (this.mqtt.connected) {
         try { this.mqtt.requestState(); } catch (err) { this.error(err.message); }
@@ -109,6 +112,15 @@ class DolphinDevice extends Homey.Device {
   }
 
   async onSettings({ newSettings, changedKeys }) {
+    for (const key of changedKeys) {
+      if (/^hs_\w+_time$/.test(key) && !HS.parseTime(newSettings[key])) {
+        throw new Error(this.homey.__('errors.invalid_time', { time: newSettings[key] }));
+      }
+    }
+    if (changedKeys.some((k) => k.startsWith('hs_'))) {
+      // Settings are saved after this returns: update with the new values
+      this.homey.setTimeout(() => this._onHomeyScheduleChanged().catch(this.error), 500);
+    }
     if (changedKeys.includes('debug_logging')) {
       this.mqtt.debug = Boolean(newSettings.debug_logging);
       this.mqtt._loggedFullShadow = false;
@@ -265,6 +277,7 @@ class DolphinDevice extends Homey.Device {
       const d = this.driver;
       if (cleaning && !prev.cleaning) {
         this._cycle = { mode, errors: [] };
+        this.setStoreValue('cleaningSince', Date.now()).catch(this.error);
         d.cleaningStarted.trigger(this, { mode: modeName(mode, lang) }).catch(this.error);
         if (this.getSetting('timeline') === 'both') {
           this._notify(S.cycleStartText(reported, { name: this.getName(), mode }, lang));
@@ -323,8 +336,135 @@ class DolphinDevice extends Homey.Device {
   /** Values that change with time: minutes left and the next cycle. */
   async _updateClock() {
     await this._setCap('dolphin_time_left', S.minutesLeft(this._reported));
-    const next = S.nextCycle(this._reported, this._lang);
-    await this._setCap('dolphin_next_cycle', next ? next.text : (this._lang === 'nl' ? 'Niets gepland' : 'Nothing planned'));
+    const robotNext = S.nextCycle(this._reported, this._lang);
+    const homeyNext = this._homeyNext();
+    let text = this._lang === 'nl' ? 'Niets gepland' : 'Nothing planned';
+    if (homeyNext && (!robotNext || homeyNext.at <= robotNext.at)) text = HS.occurrenceText(homeyNext, this._lang);
+    else if (robotNext) text = robotNext.text;
+    await this._setCap('dolphin_next_cycle', text);
+    await this._runHomeySchedule();
+  }
+
+  // ---- Homey schedule ----
+
+  _hsState() {
+    return {
+      last: this.getStoreValue('hs_last'),
+      skip: this.getStoreValue('hs_skip'),
+      alerted: this.getStoreValue('hs_alerted'),
+      override: this.getStoreValue('hs_override'),
+    };
+  }
+
+  _timeZone() {
+    return this.homey.clock.getTimezone();
+  }
+
+  _homeyNext() {
+    return HS.nextOccurrence(this.getSettings(), this._hsState(), Date.now(), this._timeZone());
+  }
+
+  async _onHomeyScheduleChanged() {
+    await this._setSettingIfChanged('hs_summary', HS.summary(this.getSettings(), this._lang) || (this._lang === 'nl' ? 'Niets' : 'Nothing'));
+    this._scheduleHomeyTimer();
+    await this._updateClock();
+  }
+
+  /** Wake up exactly at the next planned start (the minute poll is the fallback). */
+  _scheduleHomeyTimer() {
+    this.homey.clearTimeout(this._timers.homeySchedule);
+    const next = this._homeyNext();
+    if (!next) return;
+    const wait = Math.min(Math.max(next.at - Date.now() + 1000, 1000), 60 * 60 * 1000);
+    this._timers.homeySchedule = this.homey.setTimeout(() => {
+      this._runHomeySchedule().catch(this.error);
+      this._scheduleHomeyTimer();
+    }, wait);
+  }
+
+  async _runHomeySchedule() {
+    if (this._hsRunning) return;
+    this._hsRunning = true;
+    try {
+      const settings = this.getSettings();
+      const now = Date.now();
+      const tz = this._timeZone();
+      const due = HS.dueOccurrence(settings, this._hsState(), now, tz);
+      // Without a connection, wait: the start is still made up for within the due window
+      if (due && this.mqtt.connected && this._reported.systemState) {
+        await this.setStoreValue('hs_last', due.key);
+        if (due.overridden) await this.setStoreValue('hs_override', null);
+        if (this.isCleaning()) {
+          this.log('Homey schedule: already cleaning, skipping', due.key);
+        } else {
+          this.log('Homey schedule: starting', due.key, due.mode, due.duration || 'default');
+          try {
+            await this.startCleaning(due.mode, due.duration);
+          } catch (err) {
+            this.error('Homey schedule start failed:', err.message);
+            const what = this._lang === 'nl' ? 'geplande ronde kon niet starten' : 'scheduled cycle could not start';
+            this._notify(`**${this.getName()}**: ${what} (${HS.formatTime(due.time)}): ${err.message}`);
+          }
+        }
+      }
+      const missed = HS.missedOccurrence(settings, this._hsState(), {
+        nowMs: now,
+        timeZone: tz,
+        alertMinutes: Number(settings.hs_alert_minutes),
+        isCleaning: this.isCleaning(),
+        cleaningSinceMs: this.getStoreValue('cleaningSince') || 0,
+      });
+      if (missed) {
+        await this.setStoreValue('hs_alerted', missed.key);
+        this.log('Homey schedule: not started', missed.key);
+        this.driver.scheduledNotStarted.trigger(this, {
+          time: HS.formatTime(missed.time),
+          mode: modeName(missed.mode, this._lang),
+        }).catch(this.error);
+      }
+    } finally {
+      this._hsRunning = false;
+    }
+  }
+
+  isHomeyCyclePlannedToday() {
+    return HS.plannedToday(this.getSettings(), Date.now(), this._timeZone());
+  }
+
+  async setHomeyScheduleDay(day, time, mode, duration) {
+    if (!HS.parseTime(time)) throw new Error(this.homey.__('errors.invalid_time', { time }));
+    this._requireMode(mode);
+    await this.setSettings(HS.daySettings(day, {
+      on: true, time, mode, duration: Math.max(0, Math.round(Number(duration) || 0)),
+    }));
+    await this._onHomeyScheduleChanged();
+  }
+
+  async disableHomeyScheduleDay(day) {
+    await this.setSettings(HS.daySettings(day, { on: false }));
+    await this._onHomeyScheduleChanged();
+  }
+
+  async setHomeySchedulePaused(paused) {
+    await this.setSettings({ hs_paused: Boolean(paused) });
+    await this._onHomeyScheduleChanged();
+  }
+
+  async skipNextHomeyCycle() {
+    const next = this._homeyNext();
+    if (!next) throw new Error(this.homey.__('errors.nothing_planned'));
+    await this.setStoreValue('hs_skip', next.key);
+    await this._onHomeyScheduleChanged();
+  }
+
+  async overrideNextHomeyCycle(mode, duration) {
+    this._requireMode(mode);
+    const next = this._homeyNext();
+    if (!next) throw new Error(this.homey.__('errors.nothing_planned'));
+    await this.setStoreValue('hs_override', {
+      key: next.key, mode, duration: Math.max(0, Math.round(Number(duration) || 0)),
+    });
+    await this._onHomeyScheduleChanged();
   }
 
   async _updateLed(reported) {

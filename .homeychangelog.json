@@ -14,5 +14,9 @@
   "0.2.2": {
     "en": "More detailed description of all features.",
     "nl": "Uitgebreidere beschrijving van alle functies."
+  },
+  "0.3.0": {
+    "en": "Homey schedule: Homey starts the robot at set times, with mode and duration per day. Next cycle shows it. Pause, skip or change the next cycle from a Flow, and a trigger when a planned cycle did not start.",
+    "nl": "Homey-schema: Homey start de robot op vaste tijden, met modus en duur per dag. Volgende ronde toont dit. Pauzeren, overslaan of de volgende ronde aanpassen vanuit een Flow, en een trigger als een geplande ronde niet is gestart."
   }
 }
