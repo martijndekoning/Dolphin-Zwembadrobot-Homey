@@ -7,30 +7,59 @@
     .robot { margin: 0 0 32px; }
     .robot h2 { margin: 0 0 4px; font-size: 18px; }
     .meta { color: #666; font-size: 13px; margin: 2px 0 12px; }
-    .switch { display: flex; align-items: center; gap: 10px; font-weight: 600; margin: 8px 0 14px; cursor: pointer; }
-    input[type=checkbox].box { width: 20px; height: 20px; margin: 0; accent-color: #0A6FB5; cursor: pointer; }
-    .card { background: rgba(10, 111, 181, 0.06); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; }
-    .card .label { font-size: 12px; font-weight: 600; color: #666; margin-bottom: 6px; }
-    .card .hint { font-size: 12px; color: #888; margin-top: 6px; }
-    .quick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .quick select, .quick input { width: auto; min-width: 0; }
-    .quick input[type=number] { width: 70px; }
-    table.week { width: 100%; border-collapse: collapse; margin: 4px 0 10px; }
+    /* Homey styles every label as a small uppercase caption; these are plain text */
+    .plain, label.plain {
+      display: flex !important; align-items: center; gap: 10px; cursor: pointer;
+      text-transform: none !important; letter-spacing: normal !important;
+      font-size: 15px !important; color: inherit !important; margin: 0 !important;
+    }
+    .plain.strong { font-weight: 600; margin: 8px 0 14px !important; }
+    input[type=checkbox].box { width: 20px; height: 20px; margin: 0; flex: none; accent-color: #0A6FB5; cursor: pointer; }
+    .card { background: rgba(10, 111, 181, 0.06); border-radius: 10px; padding: 12px; margin: 0 0 14px; }
+    .card-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+    .grid { display: grid; grid-template-columns: 2fr 1fr 2fr 1fr; gap: 8px; align-items: end; }
+    .field .cap { font-size: 12px; color: #666; margin-bottom: 4px; }
+    .field select, .field input { width: 100%; box-sizing: border-box; }
+    .card .actions { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+    .card .hint { font-size: 12px; color: #888; }
+    table.week { width: 100%; border-collapse: collapse; margin: 4px 0 6px; table-layout: fixed; }
+    table.week col.c-day { width: 22%; }
+    table.week col.c-on { width: 32px; }
+    table.week col.c-time { width: 104px; }
+    table.week col.c-min { width: 76px; }
     table.week th { text-align: left; font-size: 12px; font-weight: 600; color: #666; padding: 4px; }
     table.week td { padding: 4px; border-top: 1px solid #eee; vertical-align: middle; }
-    table.week td.day { white-space: nowrap; font-weight: 500; }
+    table.week td.day { white-space: nowrap; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
     table.week td.on { width: 28px; text-align: center; }
     table.week tr.off td.cfg { opacity: 0.35; }
-    table.week input[type=time], table.week select { width: 100%; }
-    table.week input[type=number] { width: 70px; }
-    .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
-    .row label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
-    .row input[type=number] { width: 70px; }
+    table.week input, table.week select { width: 100%; min-width: 0; box-sizing: border-box; }
+    .below { margin: 0 0 16px; }
+    .options { display: flex; flex-direction: column; gap: 12px; margin: 6px 0 18px; }
+    .options .inline { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+    .options .inline input { width: 80px; }
+    .options .sub { font-size: 12px; color: #888; margin-top: -6px; }
+    .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
     .status { font-size: 13px; }
     .status.ok { color: #1a7f37; }
     .status.err { color: #c62828; }
-    button.link { background: none; border: none; color: #0A6FB5; padding: 0; cursor: pointer; font-size: 13px; }
-    .hidden { display: none; }
+    button.link {
+      background: none !important; border: none !important; box-shadow: none !important;
+      color: #0A6FB5 !important; padding: 0 !important; height: auto !important; min-height: 0 !important;
+      cursor: pointer; font-size: 14px !important; font-weight: 500; text-decoration: underline;
+    }
+    .hidden { display: none !important; }
+    /* The settings window is narrow on phones and in the web app */
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+      table.week th, table.week td { padding: 3px 2px; }
+      table.week td.day { font-size: 14px; }
+      table.week col.c-day { width: 22%; }
+      table.week col.c-on { width: 26px; }
+      table.week col.c-time { width: 96px; }
+      table.week col.c-min { width: 54px; }
+      table.week input, table.week select { padding-left: 6px !important; padding-right: 4px !important; font-size: 14px !important; }
+      .card .actions { flex-direction: column; align-items: flex-start; }
+    }
   </style>
 </head>
 <body>
@@ -79,7 +108,7 @@
       box.appendChild(info);
 
       const enabled = el('input', { type: 'checkbox', class: 'box', checked: robot.enabled });
-      box.appendChild(el('label', { class: 'switch' }, [enabled, t('enabled')]));
+      box.appendChild(el('label', { class: 'plain strong' }, [enabled, t('enabled')]));
 
       const body = el('div', { class: robot.enabled ? '' : 'hidden' });
       enabled.addEventListener('change', () => { body.className = enabled.checked ? '' : 'hidden'; });
@@ -97,14 +126,18 @@
       const qMode = modeSelect(modes, robot.week.monday.mode || 'all');
       const qMin = el('input', { type: 'number', class: 'homey-form-input', min: '0', max: '600', step: '5', value: '0', placeholder: t('minutesHint') });
       const qApply = el('button', { class: 'homey-button-secondary-shadow', type: 'button', text: t('apply') });
+      const field = (cap, input) => el('div', { class: 'field' }, [el('div', { class: 'cap', text: cap }), input]);
       body.appendChild(el('div', { class: 'card' }, [
-        el('div', { class: 'label', text: t('quick') }),
-        el('div', { class: 'quick' }, [qDays, t('at'), qTime, qMode, qMin, el('span', { text: t('minutes').toLowerCase() }), qApply]),
-        el('div', { class: 'hint', text: t('quickHint') }),
+        el('div', { class: 'card-title', text: t('quick') }),
+        el('div', { class: 'grid' }, [
+          field(t('daysLabel'), qDays), field(t('time'), qTime), field(t('mode'), qMode), field(t('minutes'), qMin),
+        ]),
+        el('div', { class: 'actions' }, [qApply, el('span', { class: 'hint', text: t('quickHint') })]),
       ]));
 
       // Week table
       const table = el('table', { class: 'week' });
+      table.appendChild(el('colgroup', {}, ['c-day', 'c-on', 'c-time', 'c-mode', 'c-min'].map((c) => el('col', { class: c }))));
       table.appendChild(el('tr', {}, ['day', 'clean', 'time', 'mode', 'minutes'].map((k) => el('th', { text: t(k) }))));
       const rows = {};
       const setRow = (r, d) => {
@@ -125,9 +158,9 @@
         r.tr = el('tr', {}, [
           el('td', { class: 'day', text: t(`days.${day}`) }),
           el('td', { class: 'on' }, [r.on]),
-          el('td', { class: 'cfg' }, [r.time]),
+          el('td', { class: 'cfg time' }, [r.time]),
           el('td', { class: 'cfg' }, [r.mode]),
-          el('td', { class: 'cfg' }, [r.minutes]),
+          el('td', { class: 'cfg min' }, [r.minutes]),
         ]);
         r.on.addEventListener('change', () => { r.tr.className = r.on.checked ? '' : 'off'; });
         setRow(r, d);
@@ -135,6 +168,8 @@
         table.appendChild(r.tr);
       });
       body.appendChild(table);
+      const copySlot = el('div', { class: 'below' });
+      body.appendChild(copySlot);
 
       qApply.addEventListener('click', () => {
         PATTERNS[qDays.value].forEach((day) => setRow(rows[day], {
@@ -154,8 +189,12 @@
       const alert = el('input', {
         type: 'number', class: 'homey-form-input', min: '0', max: '120', step: '5', value: String(robot.alertMinutes),
       });
-      body.appendChild(el('div', { class: 'row' }, [el('label', {}, [paused, t('paused')]), copy]));
-      body.appendChild(el('div', { class: 'row' }, [el('label', { title: t('alertHint') }, [t('alert'), alert])]));
+      copySlot.appendChild(copy);
+      body.appendChild(el('div', { class: 'options' }, [
+        el('label', { class: 'plain' }, [paused, t('paused')]),
+        el('div', { class: 'inline' }, [el('span', { text: t('alert') }), alert]),
+        el('div', { class: 'sub', text: t('alertHint') }),
+      ]));
 
       const status = el('span', { class: 'status' });
       const save = el('button', { class: 'homey-button-primary-shadow', type: 'button', text: t('save') });

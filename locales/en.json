@@ -60,6 +60,7 @@
       "mon_fri": "Monday – Friday",
       "weekend": "Weekend"
     },
-    "off": "Off"
+    "off": "Off",
+    "daysLabel": "Days"
   }
 }

@@ -9,7 +9,7 @@ Inloggen gaat net als in de MyDolphin Plus-app: met je e-mailadres en een code p
 > Maytronics kan dit op elk moment veranderen, en dan werkt de app niet meer.
 > Niet gemaakt, ondersteund of goedgekeurd door Maytronics. Dolphin en Maytronics zijn handelsmerken van Maytronics Ltd.
 
-Versie: **0.5.0**. Getest met een **Dolphin M5** op een Homey Pro (Early 2023), firmware 13.6.
+Versie: **0.5.1**. Getest met een **Dolphin M5** op een Homey Pro (Early 2023), firmware 13.6.
 
 ---
 

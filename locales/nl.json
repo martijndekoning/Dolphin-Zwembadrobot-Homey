@@ -60,6 +60,7 @@
       "mon_fri": "Maandag – vrijdag",
       "weekend": "Weekend"
     },
-    "off": "Uit"
+    "off": "Uit",
+    "daysLabel": "Dagen"
   }
 }
