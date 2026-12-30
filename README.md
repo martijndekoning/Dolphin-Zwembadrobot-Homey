@@ -9,7 +9,7 @@ Inloggen gaat net als in de MyDolphin Plus-app: met je e-mailadres en een code p
 > Maytronics kan dit op elk moment veranderen, en dan werkt de app niet meer.
 > Niet gemaakt, ondersteund of goedgekeurd door Maytronics. Dolphin en Maytronics zijn handelsmerken van Maytronics Ltd.
 
-Versie: **0.5.3**. Getest met een **Dolphin M5** op een Homey Pro (Early 2023), firmware 13.6.
+Versie: **0.5.5**. Getest met een **Dolphin M5** op een Homey Pro (Early 2023), firmware 13.6.
 
 ---
 
@@ -304,6 +304,7 @@ en draai `homey app install`. Je robot, inlog en Flows blijven behouden.
 | `lib/robotState.js` | Pure functies: status, filter, fouten, volgende ronde, schema, meldingsteksten |
 | `lib/texts.js` | Foutcodes met uitleg en modusnamen (en/nl) |
 | `vendor/mqtt.js` | Gebundelde mqtt.js (`npm install && npm run bundle` om te vernieuwen) |
+| `scripts/gen-images.js`, `scripts/art.js` | Tekent het icoon en de app- en apparaatafbeeldingen (`node scripts/gen-images.js`, gebruikt Google Chrome) |
 | `scripts/gen-compose.js` | Genereert capabilities-lijst, instellingen en Flow-kaarten (`node scripts/gen-compose.js`) |
 | `.homeycompose/` | App-manifest en eigen capabilities |
 | `locales/` | Teksten en foutmeldingen (en/nl) |

@@ -23,29 +23,9 @@ const bubbles = (fill) => `<g fill="none" stroke="${fill}" stroke-width="2.6"><c
 
 const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${robot('#000')}${bubbles('#000')}</svg>\n`;
 
-function storeSvg(w, h) {
-  const s = h * 0.62 / 100; // robot scale
-  const x = (w - 100 * s) / 2; const y = (h - 100 * s) / 2 - h * 0.04;
-  const wave = (yy, amp, op) => {
-    let d = `M0 ${yy}`; const n = 6; const step = w / n;
-    for (let i = 0; i < n; i++) d += ` q${step / 4} ${-amp} ${step / 2} 0 t${step / 2} 0`;
-    return `<path d="${d} V${h} H0 Z" fill="#fff" opacity="${op}"/>`;
-  };
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="0.6" y2="1">
-    <stop offset="0" stop-color="#1FB5D8"/><stop offset="1" stop-color="#0A5FA8"/></linearGradient></defs>
-  <rect width="${w}" height="${h}" fill="url(#g)"/>
-  ${wave(h * 0.80, h * 0.035, 0.10)}${wave(h * 0.87, h * 0.03, 0.10)}
-  <g transform="translate(${x} ${y}) scale(${s})">${robot('#fff', 5)}${bubbles('#fff')}</g>
-</svg>`;
-}
-
-function driverSvg(w) {
-  const s = w * 0.78 / 100; const o = (w - 100 * s) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${w}" viewBox="0 0 ${w} ${w}">
-  <rect width="${w}" height="${w}" fill="#fff"/>
-  <g transform="translate(${o} ${o}) scale(${s})">${robot('#0A6FB5', 5)}${bubbles('#1FB5D8')}</g></svg>`;
-}
+const art = require('./art');
+const storeSvg = (w, h) => art.scene(w, h);
+const driverSvg = (w) => art.onWhite(w);
 
 function render(svg, w, h, out) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'img-'));

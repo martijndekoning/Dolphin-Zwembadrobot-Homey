@@ -46,5 +46,9 @@
   "0.5.3": {
     "en": "Week overview: quick fill now turns the other days off.",
     "nl": "Weekoverzicht: snel invullen zet de andere dagen nu uit."
+  },
+  "0.5.5": {
+    "en": "New app and device images.",
+    "nl": "Nieuwe afbeeldingen voor de app en het apparaat."
   }
 }
