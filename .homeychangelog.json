@@ -1,4 +1,8 @@
 {
+  "0.5.4": {
+    "en": "New app and device images and a shorter store description.",
+    "nl": "Nieuwe app- en apparaat-afbeeldingen en een kortere store-omschrijving."
+  },
   "0.1.0": {
     "en": "First version: login with email code, status and basic Flow cards.",
     "nl": "Eerste versie: inloggen met code per mail, status en basis Flow-kaarten."
